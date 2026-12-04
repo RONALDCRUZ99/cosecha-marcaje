@@ -8,7 +8,7 @@
 | Caso del portafolio que respalda | `cosecha-registro-campo` |
 | Tipo | **Demo interactiva sin base de datos** (tipo mockup funcional): todo corre en el navegador |
 | Alcance de labor | **Solo cosecha** (otras labores quedan fuera) |
-| Stack propuesto | Vue 3 + Vite + TypeScript · estado local (localStorage) · exportación CSV/Excel/PDF · PWA · Vercel (sitio estático) |
+| Stack propuesto | Vue 3 + Vite + TypeScript · estado local (localStorage) · exportación CSV/Excel/PDF · PWA · Vercel (sitio estático) · **Capacitor → APK Android** (compilado en GitHub Actions) |
 | Datos | 100 % de ejemplo, editables desde la pantalla de configuración |
 
 ## Idea
@@ -56,6 +56,8 @@ sistema real, ese adaptador se reemplaza por la conexión al ERP o a RR.HH., sin
 - [ ] Botón **Enviar a reporte** → pre-planilla + resúmenes + exportación.
 - [ ] Recorrido guiado de 1 minuto ("tour") para quien entra desde el portafolio.
 - [ ] Pruebas de los cálculos (destajo, jornal, mixto, conciliación) y CI.
+- [ ] **APK nativo** con Capacitor, generado por GitHub Actions (sin Android Studio local) y
+      publicado como *Release* del repo; escaneo QR con la cámara nativa.
 
 ## Fuera de alcance
 - Otras labores además de cosecha (poda, raleo, etc.).
@@ -70,6 +72,6 @@ sistema real, ese adaptador se reemplaza por la conexión al ERP o a RR.HH., sin
 ## Terminado cuando
 - [ ] README con el problema, las decisiones, un diagrama y cómo correrlo en un comando.
 - [ ] Pruebas en verde y CI en GitHub Actions.
-- [ ] Demo pública en Vercel + video corto del flujo completo.
+- [ ] Demo pública en Vercel + APK descargable + video corto del flujo completo.
 - [ ] Licencia MIT y repo público en GitHub.
 - [ ] Enlaces (repo, demo, docs) en el caso `cosecha-registro-campo` del CMS.
