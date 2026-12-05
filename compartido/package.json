@@ -1,0 +1,26 @@
+{
+  "name": "@cosecha/compartido",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Dominio de cosecha en TypeScript puro, compartido por backend y frontend.",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "type-check": "tsc --noEmit",
+    "lint": "oxlint src --fix",
+    "lint:ci": "oxlint src",
+    "format": "prettier --write src/",
+    "format:check": "prettier --check src/"
+  },
+  "devDependencies": {
+    "@types/node": "^24.13.4",
+    "oxlint": "~1.82.0",
+    "prettier": "3.9.6",
+    "typescript": "~6.0.0",
+    "vitest": "^4.1.11"
+  },
+  "engines": {
+    "node": "^22.18.0 || >=24.12.0"
+  }
+}

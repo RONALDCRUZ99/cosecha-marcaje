@@ -6,6 +6,24 @@ on:
   pull_request:
 
 jobs:
+  compartido:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: compartido
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: compartido/package-lock.json
+      - run: npm ci
+      - run: npm run lint:ci
+      - run: npm run format:check
+      - run: npm run type-check
+      - run: npm test
+
   frontend:
     runs-on: ubuntu-latest
     defaults:

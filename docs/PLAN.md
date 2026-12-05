@@ -38,7 +38,7 @@ Lo que debe verse son **dos interfaces del mismo sistema**:
 
 ---
 
-## Integración: la app no tiene BD, es un intermediario entre APIs
+## Integración: sin BD, el backend es un intermediario entre APIs
 
 ```
  API de planilla ──▶ [ filtrar lo que interesa ] ──▶ [ marcaje + horas + parte + conciliación ]
@@ -58,8 +58,8 @@ Lo que debe verse son **dos interfaces del mismo sistema**:
   planilla) y **filtros** (solo activos, solo labor cosecha, fundo/campaña). La app se queda
   solo con lo que le interesa.
 - **Proceso**: todo lo del flujo de campo y admin trabaja sobre un **modelo canónico** propio
-  (independiente de cualquier ERP). `localStorage` es solo almacenamiento de trabajo del
-  dispositivo (jornada en curso, cola de envíos pendientes), no una base de datos del sistema.
+  (independiente de cualquier ERP). El dispositivo guarda solo su trabajo pendiente (cola
+  offline) y el backend su estado de trabajo en archivos JSON; no hay motor de base de datos.
 - **Salida — `destinoERP`**: el paquete de cosecha (jabas por trabajador, horas, lote, centro de
   costo, campaña, montos referenciales) se transforma según un **perfil de mapeo** y se envía a
   la API del ERP. No hay un conector programado por ERP: el formato se arma en el
@@ -145,8 +145,8 @@ Se adoptan estos valores por defecto (todos editables en Configuración).
 | Meta de jabas | Por **trabajador y día** | Por cuadrilla (fuera del MVP) |
 
 Otras decisiones técnicas propuestas:
-- **Pinia** para el estado + persistencia en `localStorage` con **versión de esquema**
-  (si cambia la versión, se restauran los datos de ejemplo en lugar de romper).
+- **Pinia** para el estado del frontend; lo pendiente de enviar se guarda en el dispositivo
+  con **versión de esquema** (si cambia la versión, no se rompe).
 - **Vitest** para pruebas; ESLint + Prettier; `vue-tsc` para tipos.
 - QR en web: `html5-qrcode` (o `@zxing/browser`); en el APK: plugin nativo de escaneo de
   Capacitor (ML Kit). Ambos detrás de una misma interfaz `lectorQR`.
@@ -157,38 +157,64 @@ Otras decisiones técnicas propuestas:
 
 ---
 
-## Arquitectura (capas)
+## Arquitectura
+
+Orden de trabajo acordado (2026-12-05): **backend → frontend web → APK**.
 
 ```
-frontend/src/
-  dominio/        ← TypeScript puro, sin Vue: tipos, cálculos de pago, conciliación,
-                    agregaciones de la pre-planilla. 100 % probado.
-  integracion/
-    fuentePlanilla/ ← interfaz + cliente HTTP + mapeo de campos + filtros
-    destinoERP/     ← interfaz + modelo canónico + perfiles de mapeo + cola de envíos
-  adaptadores/    ← lectorQR (web/nativo), exportadores (CSV/Excel/PDF)
-  stores/         ← Pinia: sesion (rol), configuracion, trabajadores, marcajes, horas,
-                    partes, reporte
-  vistas/
-    campo/        ← interfaz de usuario de campo (layout móvil, barra inferior)
-    admin/        ← interfaz de administrador (layout con menú lateral)
-  componentes/    ← piezas reutilizables (botón grande, buscador de trabajador, tabla…)
+compartido/src/          ← dominio en TS puro: tipos, dinero, pagos, marcaje, conciliación,
+                           pre-planilla. Sin dependencias. Lo usan backend y frontend
+                           (alias `@compartido/*`).
 
-backend/                 ← APIs simuladas que el frontend llama por HTTP (sin BD)
-  planilla/              ← trabajadores y catálogos con campos "ajenos", latencia, errores
-  erp/                   ← recepción de paquetes: acuse, rechazos, caídas temporales
+backend/src/             ← Node + TypeScript + Hono
+  app.ts                 ← rutas y middlewares
+  auth/                  ← los dos usuarios demo, login, token y rol
+  integracion/
+    mapeo/               ← motor de mapeo: inferir esquema, aplicar perfil, convertir tipos,
+                           validar, huella del esquema
+    fuentePlanilla/      ← consumir API de planilla → filtrar → mapear → catálogos/trabajadores
+    destinoERP/          ← paquete canónico → perfil → envío con id único, reintentos, cola
+  registro/              ← recepción de jabas/horas/partes desde los dispositivos, anulaciones
+  reportes/              ← conciliación y pre-planilla (usa compartido/)
+  log/                   ← bitácora de eventos y envíos
+  almacen/               ← persistencia en archivos JSON (sin motor de BD)
+  externos/              ← APIs EXTERNAS SIMULADAS, como si fueran de otra empresa:
+    planilla/            ←   trabajadores y catálogos con nombres de campo "ajenos",
+                             API key, paginación, latencia y errores
+    erp/                 ←   recepción de paquetes: acuse, rechazo por validación, caída
   datos/                 ← generador de datos sintéticos con semilla fija
 
-docs/                    ← plan y documentación
+frontend/src/
+  lector/                ← `lectorCodigos`: cámara, teclado/HID, intent Android, manual
+  api/                   ← cliente HTTP del backend (+ cola offline en el dispositivo)
+  stores/                ← Pinia
+  vistas/admin/          ← web responsive
+  vistas/campo/          ← interfaz de tareo (luego APK)
+  componentes/  estilos/ ← sistema de diseño agroindustrial
+
+docs/                    ← plan y documentos para compartir
 ```
-Backend propuesto: Node + TypeScript con un framework HTTP ligero (Hono), desplegable como
-funciones en Vercel junto al frontend. Se decide al empezar la Fase 2.
 
-Rutas separadas por rol (`/campo/...`, `/admin/...`) con un *guard* que solo mira el rol
-elegido en la sesión de la demo (no es seguridad real).
+- El frontend **solo habla con nuestro backend**. Las claves de las APIs externas y los
+  perfiles de mapeo viven en el backend, nunca en el APK.
+- Rutas por rol (`/admin/...`, `/campo/...`); el backend valida el token y el rol.
+- Hosting del backend: pendiente (Vercel functions no conserva archivos JSON; alternativas
+  con disco: Render, Railway, Fly). Se decide antes de publicar.
 
-Regla: las vistas llaman a stores; los stores llaman a `dominio/` y `adaptadores/`;
-`dominio/` no importa nada de Vue ni del navegador.
+### Lectura de códigos: celulares, PDAs y escáneres de cualquier marca
+Una sola interfaz `lectorCodigos` con fuentes intercambiables, elegidas por dispositivo en
+Configuración. El motor de marcaje (`compartido/src/marcaje.ts`) no sabe de dónde viene la
+lectura.
+
+| Fuente | Dispositivos | Cómo |
+|---|---|---|
+| **Cámara** | Celulares | Web: `BarcodeDetector` o ZXing. APK: ML Kit (rápido, funciona sin conexión). |
+| **Teclado / HID** ("keyboard wedge") | Escáneres USB/Bluetooth y la mayoría de PDAs | El equipo "escribe" el código + Enter. Sin integración; se distingue de un humano por la velocidad de tecleo. |
+| **Intent de Android** | PDAs con escáner integrado (DataWedge y equivalentes de otras marcas) | El APK escucha un broadcast; la **acción y la clave del extra son configurables**, sin código por marca. |
+| **Manual** | Cualquiera | Respaldo si la etiqueta está dañada. |
+
+Pruebas previstas: celular con cámara, una PDA con escáner integrado y un escáner Bluetooth.
+En la demo web habrá un "simulador de escáner" para probar sin hardware.
 
 ### Modelo de datos (resumen)
 - **Maestros**: `Empresa → Fundo → Lote` (cada lote con `centroCostoId`), `CentroCosto`,
@@ -215,69 +241,114 @@ Regla: las vistas llaman a stores; los stores llaman a `dominio/` y `adaptadores
   **OK** si `|dif%| ≤ tolerancia`, si no **Revisar**. Casos borde: estimado = 0, lote sin
   parte diario, parte sin marcajes.
 
+
 ---
 
 ## Fases
 
-### Fase 0 — Andamiaje y CI
-- [x] Proyecto Vite + Vue 3 + TS, Vue Router, Pinia, Vitest, ESLint, Prettier (en `frontend/`).
-- [x] Scripts: `dev`, `build`, `test`, `test:watch`, `lint`, `lint:ci`, `type-check`, `format:check`.
-- [x] GitHub Actions: lint + formato + tipos + tests + build en cada push.
-- [x] Repo privado en GitHub (`gh repo create … --private --source . --remote origin --push`).
-- [x] Actualizar `CLAUDE.md` con los comandos reales.
-- [x] Estructura `frontend/`, `backend/`, `docs/`.
+### Fase 0 — Andamiaje y CI ✅ (2026-12-05)
+- [x] Proyecto Vite + Vue 3 + TS, Pinia, Vue Router, Vitest, oxlint + ESLint, Prettier.
+- [x] CI en GitHub Actions; repo privado `RONALDCRUZ99/cosecha-marcaje`.
+- [x] Estructura ordenada por carpetas de raíz; `CLAUDE.md` con comandos.
 
-**Listo cuando**: CI en verde con una prueba trivial. ✅ (2026-12-05)
+### Fase 1 — Dominio y cálculos ✅ (2026-12-05, 49 pruebas)
+- [x] Tipos del modelo (usuario/rol, contexto de labor, jaba por SKU, log).
+- [x] Motor de lecturas del marcaje (trabajador → SKU, repetido, de otro trabajador, no
+      activo, vencimiento opcional por tiempo).
+- [x] Pagos destajo/jornal/mixto por día; horas con cruce de medianoche.
+- [x] Conciliación con tolerancia y casos borde; pre-planilla con resúmenes.
 
-### Fase 1 — Dominio y cálculos (sin interfaz)
-- [x] Tipos del modelo de datos (incluye usuario/rol, contexto de labor, jaba por SKU, log).
-- [x] Motor de lecturas del marcaje: clasificar lectura (trabajador / SKU), grupo por
-      trabajador, SKU repetido, SKU de otro trabajador, sin trabajador, trabajador no activo,
-      vencimiento opcional del grupo por tiempo.
-- [x] Horas trabajadas a partir de ingreso/salida (incluye cruce de medianoche).
-- [x] Cálculo de pago: destajo, jornal, mixto (+ interfaz para "por tramos").
-- [x] Conciliación con tolerancia, incluidos los casos borde.
-- [x] Agregación de la pre-planilla: por trabajador, y resúmenes por fundo, lote y centro de costo.
-- Movido a la Fase 2 (va en `backend/datos`, junto con el backend): generador de datos de
-  ejemplo y los dos usuarios demo.
+### Fase 2 — Backend: base
+- [ ] Mover el dominio a `compartido/` (con sus pruebas) y usarlo desde frontend y backend.
+- [ ] `backend/`: Node + TS + Hono, Vitest, lint, formato; job propio en el CI.
+- [ ] Usuarios demo (`admin.demo`, `campo.demo`), login, token y control por rol.
+- [ ] Generador de datos sintéticos con semilla fija (1 empresa, 2 fundos, 6 lotes, centros
+      de costo, actividades y labores —solo cosecha habilitada—, 40 trabajadores con algunos
+      cesados/de vacaciones, 1 semana de jabas y horas).
+- [ ] Almacén en archivos JSON + "restaurar datos de ejemplo".
+- [ ] Bitácora de eventos.
 
-**Listo cuando**: pruebas en verde de todas las fórmulas y casos borde. ✅ (2026-12-05, 49 pruebas)
+**Listo cuando**: se hace login con ambos usuarios por HTTP y el rol limita las rutas.
 
-### Fase 2 — Estado, persistencia y adaptador
-- [ ] Backend (Hono): generador de datos de ejemplo con semilla fija (≈ 1 empresa, 2 fundos,
-      6 lotes, 40 trabajadores con algunos cesados/de vacaciones, catálogos de actividades y
-      labores, 1 semana de jabas y horas) y los **dos usuarios demo** (admin y campo).
-- [ ] Stores Pinia con persistencia en `localStorage` versionada.
-- [ ] "Restaurar datos de ejemplo".
-- [ ] **Motor de mapeo** (puro, con pruebas): inferir esquema de un JSON, aplicar perfil,
-      convertir tipos, validar obligatorios, comparar esquemas (huella).
-- [ ] `fuentePlanilla`: interfaz `consultar(filtros)`, `buscarPorIdentificador()`; cliente
-      HTTP + perfil de mapeo (fijo por ahora; editable visualmente en la Fase 8b) + filtros.
-- [ ] `backend/planilla`: API simulada con latencia (300–800 ms),
-      estados (activo/cesado/vacaciones), otras labores (para mostrar el filtrado) y errores.
+### Fase 3 — Backend: APIs externas simuladas
+- [ ] `externos/planilla`: trabajadores y catálogos con nombres de campo distintos a los
+      nuestros (p. ej. `IdCodigoTrabajador`, `NroDocumento`, `EstadoLaboral`), API key,
+      paginación, latencia 300–800 ms, errores ocasionales; incluye otras labores para
+      demostrar el filtrado.
+- [ ] `externos/erp`: recibe paquetes; responde acuse, rechazo por validación o caída
+      temporal; detecta duplicados por id.
 
-**Listo cuando**: pruebas del adaptador y de que el estado sobrevive a recargar la página.
+**Listo cuando**: ambas APIs responden por HTTP y sus comportamientos tienen pruebas.
 
-### Fase 3 — Ingreso con usuarios demo y los dos layouts
-- [ ] Pantalla de ingreso con las credenciales de los dos usuarios demo; el rol abre su interfaz.
-- [ ] Layout **campo**: móvil, barra inferior (Inicio · Marcar · Horas · Parte).
-- [ ] Layout **admin**: menú lateral (Tablero · Configuración · Trabajadores · Conciliación ·
-      Pre-planilla), adaptable a tablet.
-- [ ] Estilo visual común (paleta, tipografía, componentes base) para que ambas se vean como
-      un mismo producto.
+### Fase 4 — Backend: motor de mapeo e ingesta de planilla
+- [ ] Motor de mapeo (puro, con pruebas): inferir esquema de un JSON, aplicar perfil,
+      convertir tipos (fechas, decimales, céntimos, texto con ceros…), equivalencias de
+      valores, obligatorios, huella del esquema y detección de cambios.
+- [ ] Perfiles guardados (entrada y salida), exportables/importables como JSON.
+- [ ] `fuentePlanilla`: consumir la API externa (auth, paginación) → filtrar (activos,
+      cosecha, fundo/campaña) → mapear → servir catálogos y trabajadores a la app.
+- [ ] Endpoints para el mapeador: cargar API de muestra, sugerir relaciones, vista previa.
 
-**Listo cuando**: se entra con cada rol y se navega por pantallas vacías de cada interfaz.
+**Listo cuando**: con un perfil de ejemplo, la app recibe trabajadores y catálogos ya
+homologados desde la API simulada, y un cambio de campo en la API se detecta.
 
-### Fase 4 — Admin: Configuración y Trabajadores
-- [ ] Configuración: estructura (empresa/fundo/lote/centro de costo/campaña), tipos de
-      planilla, tipos de pago, tarifas, meta, bono, peso, tolerancia; validaciones.
-- [ ] Botón "Restaurar datos de ejemplo".
-- [ ] Trabajadores: "consulta a RR.HH." con estado de carga y error simulado; filtros por
-      estado, tipo de planilla y tipo de pago; búsqueda por código o nombre.
+### Fase 5 — Backend: registro, reportes y envío al ERP
+- [ ] Recepción por lotes de jabas, horas y partes desde los dispositivos (idempotente, para
+      que la cola offline del APK pueda reintentar sin duplicar); anulaciones con motivo.
+- [ ] Conciliación y pre-planilla (usando `compartido/`); snapshot de reporte enviado.
+- [ ] Envío al ERP: paquete canónico → perfil → envío con id único, reintentos, estados
+      *pendiente / enviado / rechazado*, bitácora de envíos.
+- [ ] Contrato de la API documentado (OpenAPI).
 
-**Listo cuando**: se puede editar todo, recargar y ver los cambios; restaurar funciona.
+**Listo cuando**: un día completo de datos sintéticos se concilia, se arma la pre-planilla y
+llega a la API ERP simulada en el formato del perfil, reintentando ante caídas sin duplicar.
 
-### Flujo de marcaje por escaneo (definido con Ronaldo, 2026-12-05)
+### Fase 6 — Frontend: sistema de diseño, ingreso y layouts
+- [ ] Sistema de diseño agroindustrial (ver reglas en `CLAUDE.md`): paleta, tipografía,
+      íconos, componentes base. Nada de diseño genérico.
+- [ ] Pantalla de ingreso con las credenciales demo visibles; el rol abre su interfaz.
+- [ ] Layout admin responsive (menú lateral en escritorio, navegación compacta en celular).
+- [ ] Layout campo: una tarea por pantalla, alto contraste, botones grandes.
+
+### Fase 7 — Frontend admin
+- [ ] Tablero del día, configuración (tarifas, meta, tolerancia, patrones de lectura),
+      trabajadores, conciliación, pre-planilla con exportación CSV/Excel/PDF, envíos al ERP
+      y bitácora. Aviso visible de "cálculo referencial".
+
+### Fase 8 — Frontend admin: Integraciones (mapeador visual)
+- [ ] Lienzo estilo Power BI con Vue Flow: relaciones arrastrables, sugerencias, semáforo de
+      tipos, transformaciones, equivalencias de valores, obligatorios, vista previa, guardar
+      perfil, aviso de cambio de esquema.
+
+### Fase 9 — Frontend campo (web)
+- [ ] Inicio de labor: fundo → lote → centro de costo → actividad → labor.
+- [ ] Marcaje con `lectorCodigos` (cámara web, teclado/HID, manual, simulador de escáner),
+      feedback visual y sonoro, contador del trabajador en curso, deshacer.
+- [ ] Horas, parte diario, mi resumen del día; cola offline con reintento.
+- [ ] Fotochecks y etiquetas de jaba de ejemplo para imprimir y probar.
+
+### Fase 10 — Publicación web y tour
+- [ ] Hosting del backend (decidir) + frontend en Vercel; tour corto por rol.
+
+### Fase 11 — APK Android
+- [ ] Capacitor; abre en la interfaz de campo con el usuario `campo.demo`.
+- [ ] Lector: ML Kit (cámara) + intents de PDA configurables + teclado/HID.
+- [ ] Trabajo sin conexión con cola y sincronización.
+- [ ] Build en GitHub Actions y publicación como Release (tag `v*`).
+
+**Listo cuando**: el APK se instala y marca en un celular, una PDA y con un escáner Bluetooth.
+
+### Fase 12 — Cierre
+- [ ] README final (problema, decisiones, diagrama, cómo correrlo), licencia MIT, revisión
+      clean room.
+- [ ] Capturas y video del flujo: marcar en el APK → verlo en el admin → conciliar →
+      pre-planilla → envío al ERP.
+- [ ] Sección "Cómo escala"; repo público; enlaces en el caso `cosecha-registro-campo`.
+- [ ] Material para la página de producto (ver `docs/propuesta-pagina-producto.md`).
+
+---
+
+## Flujo de marcaje por escaneo (definido con Ronaldo, 2026-12-05)
 
 ```
 [QR trabajador] → [SKU jaba] → [SKU jaba] → … → [QR siguiente trabajador] → [SKU] → …
@@ -308,90 +379,3 @@ agregada; las jabas por trabajador se obtienen contando.
 - [ ] **Logs / auditoría**: registrar cada lectura (válida o rechazada), cada eliminación y
       anulación con usuario, dispositivo, hora y motivo; visible en admin. Las jabas
       eliminadas no se borran: se marcan como anuladas.
-
-### Fase 5 — Campo: Marcaje de jabas (pantalla estrella)
-- [ ] Inicio de labor: fundo → lote → centro de costo → actividad → labor. Escaneo continuo: QR del trabajador → SKU de jabas → siguiente
-      trabajador (ver "Flujo de marcaje"). Ingreso manual como respaldo.
-- [ ] Confirmación visual y sonora por lectura (aceptada / repetida / rechazada) y contador
-      de jabas del trabajador en curso.
-- [ ] Bloquear trabajadores no activos con mensaje explicativo.
-- [ ] Deshacer el último registro; lista de marcajes del día con totales por lote.
-- [ ] Generar e imprimir fotochecks de ejemplo con QR (para poder probar el escaneo).
-
-**Listo cuando**: se marca desde el celular escaneando un fotocheck de ejemplo.
-
-### Fase 6 — Campo: Horas, Parte diario y Mi resumen
-- [ ] Horas: ingreso/salida o total por trabajador y día; cálculo automático del total.
-- [ ] Aviso si un trabajador tiene jabas pero no horas (necesarias para jornal/mixto).
-- [ ] Parte diario del encargado por lote (personas, jabas estimadas, centro de costo).
-- [ ] Inicio / Mi resumen del día: jabas por lote, personas marcadas, pendientes.
-
-**Listo cuando**: la jornada completa de campo se registra solo desde el celular.
-
-### Fase 7 — Admin: Tablero y Conciliación
-- [ ] Tablero del día: jabas y kg estimados por fundo/lote, avance contra la meta, alertas
-      (lotes a revisar, trabajadores sin horas).
-- [ ] Conciliación por fecha y lote: estimado vs. marcado, diferencia %, OK/Revisar.
-
-**Listo cuando**: lo marcado en la interfaz de campo se refleja al instante en el tablero.
-
-### Fase 8 — Admin: Enviar a reporte y pre-planilla
-- [ ] Botón **Enviar a reporte** (por fecha o rango) que guarda el snapshot.
-- [ ] Pre-planilla por trabajador: jabas, kg estimados, horas, tipo de planilla, tipo de pago,
-      monto bruto referencial. Aviso visible de "cálculo referencial, sin reglas legales".
-- [ ] Resúmenes por fundo, lote y centro de costo.
-- [ ] Exportar CSV, Excel y PDF.
-
-**Listo cuando**: el flujo 1→6 completo funciona con los datos de ejemplo.
-
-### Fase 8b — Mapeador visual y envío al ERP
-- [ ] Lienzo de relaciones (Vue Flow): cargar API, inferir campos y tipos, arrastrar
-      relaciones, sugerencias, transformaciones, equivalencia de valores, obligatorios,
-      vista previa, guardar perfil, aviso de cambio de esquema, exportar/importar.
-- [ ] Usar el mismo mapeador para la **entrada** (API de planilla), reemplazando el perfil
-      fijo de la Fase 2.
-- [ ] Modelo canónico del paquete de cosecha + `destinoERP` (interfaz `probar()`, `enviar()`).
-- [ ] Perfiles de ejemplo: genérico REST/JSON, plantilla de importación (CSV/Excel), estilo SAP.
-      Pruebas: mismo paquete + perfil → salida esperada.
-- [ ] Cola de envíos con id único, reintentos, estados y funcionamiento sin conexión.
-- [ ] API de ERP simulada (acuse, rechazo por validación, caída temporal).
-- [ ] Admin → Integraciones: configurar fuente y destino, probar conexión, bitácora de envíos.
-
-**Listo cuando**: un reporte enviado llega a la API simulada con el formato del conector
-elegido, y un fallo de red se reintenta sin duplicar.
-
-### Fase 9 — Tour, PWA y publicación web
-- [ ] Recorrido guiado de ~1 minuto **por rol** (campo y admin), saltable, que no se repite.
-- [ ] PWA: manifiesto, íconos, funcionamiento sin conexión.
-- [ ] Despliegue en Vercel (sitio estático).
-
-### Fase 10 — APK con Capacitor
-- [ ] Capacitor + plataforma Android; lector QR nativo detrás de `lectorQR`.
-- [ ] Abre por defecto en la interfaz de campo; permite cambiar a administrador.
-- [ ] Workflow de GitHub Actions que compila el APK (debug firmado o release con keystore en
-      *secrets*) y lo publica como **Release** al crear un tag `v*`.
-
-**Listo cuando**: el APK descargado de la Release se instala y escanea en un celular real.
-
-### Fase 11 — Cierre
-- [ ] README final: problema, decisiones, diagrama del flujo, cómo correrlo en un comando,
-      enlaces a demo y APK.
-- [ ] Licencia MIT; revisión "clean room" (nombres neutros, solo datos sintéticos).
-- [ ] Capturas de ambas interfaces (campo en el celular/APK y admin en escritorio).
-- [ ] Video corto del flujo completo: marcar en el APK → verlo en el panel admin →
-      conciliar → pre-planilla exportada.
-- [ ] Sección "Cómo escala": otras labores, apuntar a APIs reales de planilla y de ERP,
-      agregar conectores de otros ERPs, usuarios reales, demos 02–04 de la suite.
-- [ ] Repo público; enlaces en el caso `cosecha-registro-campo` del CMS del portafolio.
-
----
-
-## Orden y dependencias
-```
-F0 → F1 → F2 → F3 → F4 → F5 → F6 → F7 → F8 → F9 → F10 → F11
-           (F1 y F2 son la base; F5–F7 podrían reordenarse, F8 necesita las tres)
-```
-Hitos para mostrar:
-- **Al cerrar F5**: marcaje con QR en el celular; se puede desplegar en Vercel ya.
-- **Al cerrar F7**: las dos interfaces conectadas (campo marca → admin lo ve y concilia).
-- **Al cerrar F10**: APK instalable; es el cierre de la vitrina.

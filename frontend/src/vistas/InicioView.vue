@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { formatearSoles } from '@/dominio/dinero'
+import { formatearSoles } from '@compartido/dinero'
 
 const ejemplo = formatearSoles(12550)
 </script>
