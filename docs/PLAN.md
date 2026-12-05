@@ -17,17 +17,23 @@ Lo que debe verse son **dos interfaces del mismo sistema**:
 
 | | Usuario de campo (encargado / marcador) | Administrador (oficina / planillas) |
 |---|---|---|
-| Dispositivo | Celular — **web móvil y APK Android** | Escritorio (también usable en tablet) |
+| Dispositivo | **APK Android** (también web móvil) | **Web responsive** (escritorio, tablet y celular) |
 | Diseño | Botones grandes, una tarea por pantalla, barra inferior | Panel con menú lateral, tablas, filtros, gráficos simples |
-| Pantallas | Inicio del día (fecha, lote, totales), **Marcaje de jabas** (QR / código), **Horas**, **Parte diario**, Mi resumen del día | **Tablero** del día, **Configuración**, **Trabajadores** (consulta RR.HH.), **Conciliación**, **Enviar a reporte → Pre-planilla**, Exportación |
+| Pantallas | **Inicio de labor** (fundo → lote → centro de costo → actividad → labor), **Marcaje de jabas** (QR / código), **Horas**, **Parte diario**, Mi resumen del día | **Tablero** del día, **Configuración**, **Trabajadores** (consulta RR.HH.), **Conciliación**, **Enviar a reporte → Pre-planilla**, Exportación |
 
-- **Sin login real**: pantalla de entrada con dos tarjetas *"Entrar como usuario de campo"* /
-  *"Entrar como administrador"*, y un selector en la cabecera para cambiar de rol en cualquier
-  momento (clave para quien recorre la demo desde el portafolio).
+- **Dos usuarios demo** (definido con Ronaldo, 2026-12-05): uno **administrador** (web) y
+  uno **de campo / tareo** (APK). La pantalla de ingreso muestra las credenciales demo y un
+  botón "Entrar con usuario demo" para cada uno. No es seguridad real: el backend simulado
+  valida contra esos dos usuarios y el rol decide qué interfaz se abre.
+- **Inicio de labor en el APK** (antes de escanear): elegir **fundo → lote**; el lote trae su
+  **centro de costo** (el primero asociado, editable si el lote tiene varios); luego
+  **actividad → labor**. Ese contexto queda fijo para todas las lecturas hasta que se cambie,
+  y se guarda en cada jaba. Catálogos (fundos, lotes, centros de costo, actividades, labores)
+  vienen de la API de planilla; en la demo solo la actividad de cosecha está habilitada.
 - Ambas interfaces comparten el mismo estado: lo que se marca en campo aparece al instante en
   el tablero y la conciliación del administrador.
 - El **APK** abre por defecto en la interfaz de campo (es la que se usa en el celular), pero
-  también permite entrar como administrador.
+  también permite entrar con el usuario administrador.
 - Tour guiado **por rol** (uno corto para cada interfaz).
 
 ---
@@ -224,16 +230,23 @@ Regla: las vistas llaman a stores; los stores llaman a `dominio/` y `adaptadores
 **Listo cuando**: CI en verde con una prueba trivial. ✅ (2026-12-05)
 
 ### Fase 1 — Dominio y cálculos (sin interfaz)
-- [ ] Tipos del modelo de datos.
-- [ ] Cálculo de pago: destajo, jornal, mixto (+ interfaz para "por tramos").
-- [ ] Conciliación con tolerancia, incluidos los casos borde.
-- [ ] Agregación de la pre-planilla: por trabajador, y resúmenes por fundo, lote y centro de costo.
-- [ ] Generador de datos de ejemplo con semilla fija (en `backend/datos`) (≈ 1 empresa, 2 fundos, 6 lotes,
-      40 trabajadores con algunos cesados/de vacaciones, 1 semana de marcajes y horas).
+- [x] Tipos del modelo de datos (incluye usuario/rol, contexto de labor, jaba por SKU, log).
+- [x] Motor de lecturas del marcaje: clasificar lectura (trabajador / SKU), grupo por
+      trabajador, SKU repetido, SKU de otro trabajador, sin trabajador, trabajador no activo,
+      vencimiento opcional del grupo por tiempo.
+- [x] Horas trabajadas a partir de ingreso/salida (incluye cruce de medianoche).
+- [x] Cálculo de pago: destajo, jornal, mixto (+ interfaz para "por tramos").
+- [x] Conciliación con tolerancia, incluidos los casos borde.
+- [x] Agregación de la pre-planilla: por trabajador, y resúmenes por fundo, lote y centro de costo.
+- Movido a la Fase 2 (va en `backend/datos`, junto con el backend): generador de datos de
+  ejemplo y los dos usuarios demo.
 
-**Listo cuando**: pruebas en verde de todas las fórmulas y casos borde.
+**Listo cuando**: pruebas en verde de todas las fórmulas y casos borde. ✅ (2026-12-05, 49 pruebas)
 
 ### Fase 2 — Estado, persistencia y adaptador
+- [ ] Backend (Hono): generador de datos de ejemplo con semilla fija (≈ 1 empresa, 2 fundos,
+      6 lotes, 40 trabajadores con algunos cesados/de vacaciones, catálogos de actividades y
+      labores, 1 semana de jabas y horas) y los **dos usuarios demo** (admin y campo).
 - [ ] Stores Pinia con persistencia en `localStorage` versionada.
 - [ ] "Restaurar datos de ejemplo".
 - [ ] **Motor de mapeo** (puro, con pruebas): inferir esquema de un JSON, aplicar perfil,
@@ -245,8 +258,8 @@ Regla: las vistas llaman a stores; los stores llaman a `dominio/` y `adaptadores
 
 **Listo cuando**: pruebas del adaptador y de que el estado sobrevive a recargar la página.
 
-### Fase 3 — Entrada por rol y los dos layouts
-- [ ] Pantalla de entrada con las dos tarjetas de rol + selector de rol en la cabecera.
+### Fase 3 — Ingreso con usuarios demo y los dos layouts
+- [ ] Pantalla de ingreso con las credenciales de los dos usuarios demo; el rol abre su interfaz.
 - [ ] Layout **campo**: móvil, barra inferior (Inicio · Marcar · Horas · Parte).
 - [ ] Layout **admin**: menú lateral (Tablero · Configuración · Trabajadores · Conciliación ·
       Pre-planilla), adaptable a tablet.
@@ -285,9 +298,11 @@ Consecuencia en el modelo: el marcaje pasa a ser **una fila por jaba**
 agregada; las jabas por trabajador se obtienen contando.
 
 **Detalles por definir (se ven sobre la marcha):**
-- [ ] Intervalo máximo entre el QR del trabajador y sus jabas (¿se "cierra" el grupo
-      por tiempo? ¿qué pasa si se escanea un SKU sin trabajador activo?).
+- [ ] Intervalo máximo entre el QR del trabajador y sus jabas. *Implementado como parámetro
+      `minutosMaxGrupo` (por defecto sin límite); falta elegir el valor.* Un SKU sin
+      trabajador escaneado se rechaza.
 - [ ] SKU ya registrado para **otro** trabajador o en otro día: ¿error, aviso o reasignar?
+      *Por ahora se rechaza y queda en el log; reasignar sería una anulación desde admin.*
 - [ ] Cuándo y quién puede **eliminar jabas** (deshacer inmediato en campo vs. anulación
       con motivo desde admin).
 - [ ] **Logs / auditoría**: registrar cada lectura (válida o rechazada), cada eliminación y
@@ -295,7 +310,7 @@ agregada; las jabas por trabajador se obtienen contando.
       eliminadas no se borran: se marcan como anuladas.
 
 ### Fase 5 — Campo: Marcaje de jabas (pantalla estrella)
-- [ ] Elegir fecha y lote; escaneo continuo: QR del trabajador → SKU de jabas → siguiente
+- [ ] Inicio de labor: fundo → lote → centro de costo → actividad → labor. Escaneo continuo: QR del trabajador → SKU de jabas → siguiente
       trabajador (ver "Flujo de marcaje"). Ingreso manual como respaldo.
 - [ ] Confirmación visual y sonora por lectura (aceptada / repetida / rechazada) y contador
       de jabas del trabajador en curso.
