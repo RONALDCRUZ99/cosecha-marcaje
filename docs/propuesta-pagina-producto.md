@@ -39,3 +39,12 @@ para descargar el APK de campo. La demo pasa de ser "un proyecto de portafolio" 
 - Capturas de ambas interfaces (APK y admin) y un video corto del flujo completo.
 - Enlaces estables: demo web, Release del APK, repo.
 - Credenciales demo (ver `../CREDENCIALES-DEMO.md`).
+
+## Herramienta de diseño sugerida para esa página
+**Taste Skill** (`Leonxlnx/taste-skill`, MIT): está hecho para sitios y landings (dirección
+de arte, portadas con foto, paleta y tipografías por rubro, revisión en navegador). Para la
+app (panel admin y campo) se usa Impeccable, instalado en este repo.
+
+```
+npx skills add https://github.com/Leonxlnx/taste-skill --skill "design-taste-frontend"
+```
