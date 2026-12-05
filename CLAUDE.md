@@ -40,7 +40,10 @@ comandos se corren dentro de ella. Scripts comunes: `npm test`, `npm run test:wa
 npx vitest run src/__tests__/pago.spec.ts   # un solo archivo
 npx vitest run -t "redondea"               # una prueba por nombre
 ```
-- `frontend/`: `npm run dev`, `npm run build`.
+- `frontend/`: `npm run dev` (usa el backend en :8787 por proxy), `npm run build`.
+  Solo en desarrollo: `?demo=campo` o `?demo=admin` inicia sesión con el usuario demo y
+  `?pasos=N` avanza N lecturas del guion del marcaje (capturas y pruebas). `DEVTOOLS=0`
+  desactiva Vue DevTools.
 - `backend/`: `npm run dev` (servidor con recarga), `npm run build`.
 - **npm en esta máquina**: la red corta descargas (`ECONNRESET`). Si `npm install` falla o
   se cuelga, usar `npm install --prefer-offline --maxsockets=3 --fetch-retries=10
@@ -49,6 +52,10 @@ npx vitest run -t "redondea"               # una prueba por nombre
   `__tests__/` junto al código.
 
 ## Reglas de diseño (frontend) — obligatorias
+El sistema de diseño construido está en **`DESIGN.md`** (tokens en
+`frontend/src/estilos/tokens.css`); el contrato de la pantalla de marcaje en
+`.impeccable/surfaces/`. Mundo elegido por el autor: «App de consumo cálida» (fondo arcilla,
+tarjetas blancas, un solo verde de acción sólido, estados como tinte de tono propio).
 Skill instalado en el proyecto: **Impeccable** (`.claude/skills/impeccable`, con hook que
 revisa cada archivo de interfaz editado). Usarlo para dirección, crítica y pulido
 (`/impeccable critique`, `/impeccable polish`, `/impeccable quieter`…). Sus hallazgos se

@@ -311,11 +311,16 @@ llega a la API ERP simulada en el formato del perfil, reintentando ante caídas 
       queda para la página de producto (está orientado a sitios/landings).
 - [x] `/impeccable init` → `PRODUCT.md` (contexto del producto) y definir con Ronaldo la dirección visual
       antes de escribir pantallas.
-- [ ] Sistema de diseño agroindustrial (ver reglas en `CLAUDE.md`): paleta, tipografía,
+- [x] Dirección visual elegida por el autor en la ronda de Impeccable: «App de consumo cálida»
+      (contrato en `.impeccable/surfaces/`).
+- [x] Sistema de diseño (ver reglas en `CLAUDE.md`): paleta, tipografía,
       íconos, componentes base. Nada de diseño genérico.
-- [ ] Pantalla de ingreso con las credenciales demo visibles; el rol abre su interfaz.
-- [ ] Layout admin responsive (menú lateral en escritorio, navegación compacta en celular).
-- [ ] Layout campo: una tarea por pantalla, alto contraste, botones grandes.
+- [x] Pantalla de ingreso con las credenciales demo visibles; el rol abre su interfaz.
+- [x] Layout admin responsive (menú lateral en escritorio, navegación compacta en celular).
+- [x] Layout campo: una tarea por pantalla, alto contraste, botones grandes.
+- [x] Marcaje en una sola ventana (pedido del autor): un único «Escanear» para fotocheck y
+      jabas, con el motor real de lecturas y la planilla real; simulación del lector para la demo.
+- [x] Revisión final de Impeccable (dos rondas de arreglos, veredicto «ship») y `DESIGN.md`.
 
 ### Fase 7 — Frontend admin
 - [ ] Tablero del día, configuración (tarifas, meta, tolerancia, patrones de lectura),

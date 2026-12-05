@@ -1,0 +1,85 @@
+/*
+ * Tokens de PickLog. Mundo: app cálida de tarjetas suaves sobre arcilla clara, con UN solo color
+ * fuerte (la acción, sólida) reservado a lo que se toca. Los estados usan su propio tono, como
+ * tinte, nunca el verde de acción.
+ *
+ * Contrastes medidos (campo exige AAA, 7:1, para texto):
+ *   texto / fondo 13.5 · texto-2 / fondo 7.5 · texto-2 / blanco 9.1 · texto / hundido 12.1
+ *   blanco / acción 8.0 · ok 8.5 · repetida 8.1 · rechazo 7.8 · cola 7.3 (cada uno sobre su tinte)
+ *   borde-campo / blanco 4.0 y / fondo 3.3 (límite de inputs, mínimo 3:1)
+ *   avance (texto-2 u ok) / hundido ≥ 6.7
+ */
+:root {
+  /* Superficies */
+  --fondo: #f2e8dc; /* arcilla clara */
+  --fondo-hundido: #e8dccb; /* rieles, pistas, zonas agrupadas */
+  --superficie: #ffffff; /* tarjetas */
+  --borde: #ddcfbc; /* borde tibio de tarjetas (decorativo) */
+  --borde-campo: #8a7d6b; /* límite de inputs: ≥3:1 */
+
+  /* Texto */
+  --texto: #231f1a;
+  --texto-2: #50473e;
+  --texto-inverso: #ffffff;
+
+  /* Acción: el único color fuerte, sólido, solo en lo que se toca */
+  --accion: #1f5c34;
+  --accion-presion: #17482a;
+  --accion-suave: #e2ece3; /* solo hover y fondos de controles tocables */
+
+  /* Marca (logo) */
+  --marca-bosque: #1f4d37;
+  --marca-hoja: #4e9a31;
+
+  /* Estados: tono propio, como tinte (nunca el verde de acción) */
+  --ok: #2f4a0c;
+  --ok-fondo: #e8f0d2;
+  --repetida: #5c4300;
+  --repetida-fondo: #faefcf;
+  --rechazo: #7a2616;
+  --rechazo-fondo: #f6dfd8;
+  --cola: #4a4239;
+  --cola-fondo: #e8dccb;
+
+  /* Tipografía */
+  --fuente: 'Nunito Sans', 'Segoe UI', system-ui, sans-serif;
+  --fuente-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', monospace;
+  --t-xs: 0.8125rem; /* 13 */
+  --t-s: 0.9375rem; /* 15 */
+  --t-m: 1.0625rem; /* 17 */
+  --t-l: 1.375rem; /* 22 */
+  --t-xl: 1.75rem; /* 28 */
+  --t-conteo: 4.75rem; /* 76: el conteo de jabas */
+
+  /* Espaciado (base 4) */
+  --e-1: 4px;
+  --e-2: 8px;
+  --e-3: 12px;
+  --e-4: 16px;
+  --e-5: 20px;
+  --e-6: 24px;
+  --e-8: 32px;
+  --e-10: 40px;
+
+  /* Forma */
+  --radio-s: 10px;
+  --radio-m: 16px;
+  --radio-l: 22px;
+  --radio-pildora: 999px;
+  --toque: 56px; /* objetivo táctil de campo */
+  --toque-min: 48px;
+
+  /* Profundidad: solo para lo que flota sobre el contenido (barra inferior fija) */
+  --sombra: 0 1px 2px rgb(35 31 26 / 0.06), 0 4px 12px rgb(35 31 26 / 0.05);
+
+  /* Movimiento */
+  --paso: 120ms;
+  --salida: cubic-bezier(0.16, 1, 0.3, 1);
+  --resorte: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --paso: 0ms;
+  }
+}

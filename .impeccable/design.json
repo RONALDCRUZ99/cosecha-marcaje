@@ -1,0 +1,538 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-05T21:12:55.771Z",
+  "title": "Design System: PickLog",
+  "extensions": {
+    "colorMeta": {
+      "fondo": {
+        "role": "neutral",
+        "displayName": "Arcilla clara",
+        "canonical": "oklch(93.6% 0.019 72)",
+        "tonalRamp": [
+          "#0d0b07",
+          "#2b251e",
+          "#4c443a",
+          "#6d655a",
+          "#91887d",
+          "#b6aca1",
+          "#d7d0c8",
+          "#f2eee8"
+        ]
+      },
+      "fondo-hundido": {
+        "role": "neutral",
+        "displayName": "Arcilla hundida",
+        "canonical": "oklch(90.0% 0.026 76)",
+        "tonalRamp": [
+          "#0e0b06",
+          "#2c251b",
+          "#4d4335",
+          "#6f6455",
+          "#928778",
+          "#b8ac9c",
+          "#d8d0c4",
+          "#f3eee6"
+        ]
+      },
+      "superficie": {
+        "role": "neutral",
+        "displayName": "Blanco tarjeta",
+        "canonical": "oklch(100.0% 0.000 89)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#aeaeae",
+          "#d1d1d1",
+          "#eeeeee"
+        ]
+      },
+      "borde": {
+        "role": "neutral",
+        "displayName": "Borde tibio",
+        "canonical": "oklch(86.1% 0.030 75)",
+        "tonalRamp": [
+          "#0e0a06",
+          "#2d2519",
+          "#4f4333",
+          "#706453",
+          "#948775",
+          "#b9ac99",
+          "#d9cfc2",
+          "#f4ede5"
+        ]
+      },
+      "borde-campo": {
+        "role": "neutral",
+        "displayName": "Borde de campo",
+        "canonical": "oklch(59.6% 0.031 76)",
+        "tonalRamp": [
+          "#0e0a05",
+          "#2d2519",
+          "#4f4332",
+          "#706453",
+          "#948775",
+          "#b9ac99",
+          "#d9cfc2",
+          "#f4ede5"
+        ]
+      },
+      "texto": {
+        "role": "neutral",
+        "displayName": "Carbón cálido",
+        "canonical": "oklch(24.2% 0.011 73)",
+        "tonalRamp": [
+          "#0c0b09",
+          "#292622",
+          "#49443f",
+          "#6a655f",
+          "#8d8882",
+          "#b2ada6",
+          "#d4d0cb",
+          "#f0eeeb"
+        ]
+      },
+      "texto-2": {
+        "role": "neutral",
+        "displayName": "Carbón medio",
+        "canonical": "oklch(40.4% 0.019 67)",
+        "tonalRamp": [
+          "#0e0b08",
+          "#2c251f",
+          "#4c433a",
+          "#6e645b",
+          "#91877d",
+          "#b6aca1",
+          "#d7cfc8",
+          "#f2ede9"
+        ]
+      },
+      "texto-inverso": {
+        "role": "neutral",
+        "displayName": "Blanco inverso",
+        "canonical": "oklch(100.0% 0.000 89)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#aeaeae",
+          "#d1d1d1",
+          "#eeeeee"
+        ]
+      },
+      "accion": {
+        "role": "primary",
+        "displayName": "Verde de acción",
+        "canonical": "oklch(42.4% 0.091 151)",
+        "tonalRamp": [
+          "#001004",
+          "#003013",
+          "#13522b",
+          "#39754b",
+          "#5d996d",
+          "#82bf91",
+          "#b3debd",
+          "#dcf7e2"
+        ]
+      },
+      "accion-presion": {
+        "role": "primary",
+        "displayName": "Verde de acción presionado",
+        "canonical": "oklch(36.0% 0.074 153)",
+        "tonalRamp": [
+          "#020f05",
+          "#0a2e18",
+          "#205032",
+          "#427352",
+          "#659774",
+          "#8abc98",
+          "#b8dbc1",
+          "#dff5e5"
+        ]
+      },
+      "accion-suave": {
+        "role": "primary",
+        "displayName": "Verde de acción suave",
+        "canonical": "oklch(93.3% 0.016 148)",
+        "tonalRamp": [
+          "#090c0a",
+          "#222823",
+          "#3f4840",
+          "#606961",
+          "#838c84",
+          "#a7b1a8",
+          "#ccd3cd",
+          "#ebf0ec"
+        ]
+      },
+      "marca-bosque": {
+        "role": "secondary",
+        "displayName": "Verde bosque de marca",
+        "canonical": "oklch(38.1% 0.064 160)",
+        "tonalRamp": [
+          "#020f07",
+          "#0b2e1e",
+          "#224f39",
+          "#44725a",
+          "#67957c",
+          "#8bbba0",
+          "#b9dbc7",
+          "#dff5e8"
+        ]
+      },
+      "marca-hoja": {
+        "role": "secondary",
+        "displayName": "Verde hoja de marca",
+        "canonical": "oklch(61.5% 0.159 138)",
+        "tonalRamp": [
+          "#001100",
+          "#003200",
+          "#005600",
+          "#2d7a00",
+          "#539f36",
+          "#78c55d",
+          "#ade39b",
+          "#d8facd"
+        ]
+      },
+      "ok": {
+        "role": "tertiary",
+        "displayName": "Registrada (oliva)",
+        "canonical": "oklch(37.4% 0.092 130)",
+        "tonalRamp": [
+          "#060e00",
+          "#192d01",
+          "#334e12",
+          "#537136",
+          "#769558",
+          "#9aba7c",
+          "#c3daae",
+          "#e5f5d9"
+        ]
+      },
+      "ok-fondo": {
+        "role": "tertiary",
+        "displayName": "Tinte registrada",
+        "canonical": "oklch(94.1% 0.040 119)",
+        "tonalRamp": [
+          "#0a0c05",
+          "#252917",
+          "#42482f",
+          "#636a50",
+          "#868d72",
+          "#abb296",
+          "#ced4c0",
+          "#edf0e3"
+        ]
+      },
+      "repetida": {
+        "role": "tertiary",
+        "displayName": "Repetida (ámbar oscuro)",
+        "canonical": "oklch(39.9% 0.082 84)",
+        "tonalRamp": [
+          "#120900",
+          "#352300",
+          "#594000",
+          "#7c6229",
+          "#a0854d",
+          "#c6aa71",
+          "#e3cfa7",
+          "#faedd4"
+        ]
+      },
+      "repetida-fondo": {
+        "role": "tertiary",
+        "displayName": "Tinte repetida",
+        "canonical": "oklch(95.3% 0.043 91)",
+        "tonalRamp": [
+          "#0e0b03",
+          "#2d2612",
+          "#4e4429",
+          "#6f6649",
+          "#93896b",
+          "#b8ae8f",
+          "#d8d1bb",
+          "#f3eee1"
+        ]
+      },
+      "rechazo": {
+        "role": "tertiary",
+        "displayName": "Rechazada (terracota)",
+        "canonical": "oklch(39.6% 0.120 32)",
+        "tonalRamp": [
+          "#1c0200",
+          "#4a0c02",
+          "#782414",
+          "#9f4836",
+          "#c76c59",
+          "#f0907c",
+          "#ffbdae",
+          "#ffe3d8"
+        ]
+      },
+      "rechazo-fondo": {
+        "role": "tertiary",
+        "displayName": "Tinte rechazada",
+        "canonical": "oklch(92.0% 0.027 37)",
+        "tonalRamp": [
+          "#100908",
+          "#30231f",
+          "#52403b",
+          "#75615b",
+          "#99847e",
+          "#bea8a2",
+          "#ddcdc8",
+          "#f6ece9"
+        ]
+      },
+      "cola": {
+        "role": "tertiary",
+        "displayName": "En el equipo (pardo)",
+        "canonical": "oklch(38.4% 0.018 70)",
+        "tonalRamp": [
+          "#0d0b08",
+          "#2b251f",
+          "#4c443a",
+          "#6d645b",
+          "#91877d",
+          "#b6aca2",
+          "#d7d0c8",
+          "#f2eee9"
+        ]
+      },
+      "cola-fondo": {
+        "role": "tertiary",
+        "displayName": "Tinte en el equipo",
+        "canonical": "oklch(90.0% 0.026 76)",
+        "tonalRamp": [
+          "#0e0b06",
+          "#2c251b",
+          "#4d4335",
+          "#6f6455",
+          "#928778",
+          "#b8ac9c",
+          "#d8d0c4",
+          "#f3eee6"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "conteo": {
+        "displayName": "Conteo",
+        "purpose": "El número de jabas del trabajador; una sola vez por pantalla."
+      },
+      "headline": {
+        "displayName": "Titular",
+        "purpose": "Título de página fuera de campo (Ingresar, Más secciones)."
+      },
+      "title": {
+        "displayName": "Título",
+        "purpose": "El lugar en campo y la palabra de la última lectura."
+      },
+      "title-s": {
+        "displayName": "Título de tarjeta",
+        "purpose": "Títulos de tarjeta y de sección."
+      },
+      "body": {
+        "displayName": "Cuerpo",
+        "purpose": "Texto base, cifras tabulares."
+      },
+      "body-s": {
+        "displayName": "Cuerpo pequeño",
+        "purpose": "Subtítulos, etiquetas de formulario, franja de conexión."
+      },
+      "label": {
+        "displayName": "Etiqueta",
+        "purpose": "Chips de estado, pestañas, horas y detalles."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "DNI, SKU, códigos, centro de costo y usuarios."
+      }
+    },
+    "shadows": [
+      {
+        "name": "flotante",
+        "value": "0 1px 2px rgb(35 31 26 / 0.06), 0 4px 12px rgb(35 31 26 / 0.05)",
+        "purpose": "Solo la barra inferior fija, que flota sobre contenido desplazable."
+      }
+    ],
+    "motion": [
+      {
+        "name": "paso",
+        "value": "120ms",
+        "purpose": "Duración de toda respuesta de estado y presión; 0 ms con movimiento reducido."
+      },
+      {
+        "name": "resorte",
+        "value": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+        "purpose": "Presión de botones (escala 0.97) y entrada de la tarjeta de lectura."
+      },
+      {
+        "name": "salida",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Relleno de la barra de avance (240 ms)."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "ingreso-centrado",
+        "value": "900px"
+      },
+      {
+        "name": "panel-riel",
+        "value": "960px"
+      },
+      {
+        "name": "campo-bajo",
+        "value": "(max-height: 700px)"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botón principal de campo",
+      "kind": "button",
+      "refersTo": "boton-campo",
+      "description": "Acción principal de campo («Escanear»): verde sólido, píldora de 58 px a todo el ancho.",
+      "html": "<button class=\"ds-btn ds-btn-campo\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/><path d=\"M7 12h10\"/></svg><span>Escanear</span></button>",
+      "css": ".ds-btn { font-family: 'Nunito Sans', 'Segoe UI', system-ui, sans-serif; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px; border: 1px solid transparent; border-radius: 999px; font-size: 1.0625rem; font-weight: 700; cursor: pointer; transition: transform 120ms cubic-bezier(0.34,1.56,0.64,1), background-color 120ms ease-out; } .ds-btn svg { width: 22px; height: 22px; } .ds-btn:active { transform: scale(0.97); } .ds-btn:focus-visible { outline: 3px solid var(--accion, #1f5c34); outline-offset: 3px; } .ds-btn-campo { width: 100%; min-height: 58px; font-weight: 800; background: var(--accion, #1f5c34); color: var(--texto-inverso, #fff); } .ds-btn-campo:hover { background: var(--accion-presion, #17482a); }"
+    },
+    {
+      "name": "Botón principal",
+      "kind": "button",
+      "refersTo": "boton-principal",
+      "description": "Acción principal en tamaño normal (Registrar).",
+      "html": "<button class=\"ds-btn ds-btn-principal\"><span>Registrar</span></button>",
+      "css": ".ds-btn { font-family: 'Nunito Sans', 'Segoe UI', system-ui, sans-serif; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px; border: 1px solid transparent; border-radius: 999px; font-size: 1.0625rem; font-weight: 700; cursor: pointer; transition: transform 120ms cubic-bezier(0.34,1.56,0.64,1), background-color 120ms ease-out; } .ds-btn svg { width: 22px; height: 22px; } .ds-btn:active { transform: scale(0.97); } .ds-btn:focus-visible { outline: 3px solid var(--accion, #1f5c34); outline-offset: 3px; } .ds-btn-principal { background: var(--accion, #1f5c34); color: var(--texto-inverso, #fff); } .ds-btn-principal:hover { background: var(--accion-presion, #17482a); }"
+    },
+    {
+      "name": "Botón secundario",
+      "kind": "button",
+      "refersTo": "boton-secundario",
+      "description": "Alternativa a la acción principal («Ingresar código a mano»): blanco con borde de campo.",
+      "html": "<button class=\"ds-btn ds-btn-secundario\"><span>Ingresar código a mano</span></button>",
+      "css": ".ds-btn { font-family: 'Nunito Sans', 'Segoe UI', system-ui, sans-serif; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px; border: 1px solid transparent; border-radius: 999px; font-size: 1.0625rem; font-weight: 700; cursor: pointer; transition: transform 120ms cubic-bezier(0.34,1.56,0.64,1), background-color 120ms ease-out; } .ds-btn svg { width: 22px; height: 22px; } .ds-btn:active { transform: scale(0.97); } .ds-btn:focus-visible { outline: 3px solid var(--accion, #1f5c34); outline-offset: 3px; } .ds-btn-secundario { background: var(--superficie, #fff); border-color: var(--borde-campo, #8a7d6b); color: var(--texto, #231f1a); } .ds-btn-secundario:hover { border-color: var(--texto-2, #50473e); }"
+    },
+    {
+      "name": "Botón de texto",
+      "kind": "button",
+      "refersTo": "boton-texto",
+      "description": "Acción menor (Cancelar).",
+      "html": "<button class=\"ds-btn ds-btn-texto\"><span>Cancelar</span></button>",
+      "css": ".ds-btn { font-family: 'Nunito Sans', 'Segoe UI', system-ui, sans-serif; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px; border: 1px solid transparent; border-radius: 999px; font-size: 1.0625rem; font-weight: 700; cursor: pointer; transition: transform 120ms cubic-bezier(0.34,1.56,0.64,1), background-color 120ms ease-out; } .ds-btn svg { width: 22px; height: 22px; } .ds-btn:active { transform: scale(0.97); } .ds-btn:focus-visible { outline: 3px solid var(--accion, #1f5c34); outline-offset: 3px; } .ds-btn-texto { background: transparent; color: var(--accion, #1f5c34); padding: 0 12px; } .ds-btn-texto:hover { background: var(--accion-suave, #e2ece3); }"
+    },
+    {
+      "name": "Campo de texto",
+      "kind": "input",
+      "refersTo": "campo-texto",
+      "description": "Input de 56 px con etiqueta encima; mono y mayúsculas para códigos.",
+      "html": "<label class=\"ds-campo\"><span>DNI del trabajador o código de la jaba</span><input placeholder=\"43084961 o J-004820\" /></label>",
+      "css": ".ds-campo { font-family: 'Nunito Sans', 'Segoe UI', system-ui, sans-serif; display: grid; gap: 6px; font-size: 0.9375rem; font-weight: 700; color: var(--texto, #231f1a); } .ds-campo input { height: 56px; padding: 0 16px; border: 1px solid var(--borde-campo, #8a7d6b); border-radius: 16px; background: var(--superficie, #fff); font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 1.0625rem; text-transform: uppercase; color: var(--texto, #231f1a); caret-color: var(--accion, #1f5c34); } .ds-campo input::placeholder { color: var(--texto-2, #50473e); } .ds-campo input:focus-visible { outline: 3px solid var(--accion, #1f5c34); outline-offset: 0; border-color: var(--accion, #1f5c34); }"
+    },
+    {
+      "name": "Chips de estado",
+      "kind": "chip",
+      "refersTo": "estado-ok",
+      "description": "Los cuatro estados de lectura, cada uno como tinte de su tono con su ícono propio (Check, Copy, CircleSlash, CloudUpload) y palabra.",
+      "html": "<div class=\"ds-estados\"><span class=\"ds-estado ds-ok\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg>Registrada</span><span class=\"ds-estado ds-repetida\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/></svg>Repetida</span><span class=\"ds-estado ds-rechazo\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m4.9 4.9 14.2 14.2\"/></svg>Rechazada</span><span class=\"ds-estado ds-cola\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 13v8\"/><path d=\"M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2\"/><path d=\"m8 17 4-4 4 4\"/></svg>En el equipo</span></div>",
+      "css": ".ds-estados { display: flex; flex-wrap: wrap; gap: 8px; } .ds-estado { font-family: 'Nunito Sans', 'Segoe UI', system-ui, sans-serif; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 8px; border-radius: 999px; font-size: 0.8125rem; font-weight: 800; white-space: nowrap; } .ds-estado svg { width: 16px; height: 16px; } .ds-ok { background: var(--ok-fondo, #e8f0d2); color: var(--ok, #2f4a0c); } .ds-repetida { background: var(--repetida-fondo, #faefcf); color: var(--repetida, #5c4300); } .ds-rechazo { background: var(--rechazo-fondo, #f6dfd8); color: var(--rechazo, #7a2616); } .ds-cola { background: var(--cola-fondo, #e8dccb); color: var(--cola, #4a4239); }"
+    },
+    {
+      "name": "Tarjeta",
+      "kind": "card",
+      "refersTo": "tarjeta",
+      "description": "Contenedor base: blanco, borde tibio de 1 px, radio 22 px, sin sombra.",
+      "html": "<section class=\"ds-tarjeta\"><h3>Escanee el fotocheck del trabajador</h3><p>Después, cada jaba que entregue se suma a su cuenta.</p></section>",
+      "css": ".ds-tarjeta { font-family: 'Nunito Sans', 'Segoe UI', system-ui, sans-serif; background: var(--superficie, #fff); border: 1px solid var(--borde, #ddcfbc); border-radius: 22px; padding: 20px; color: var(--texto, #231f1a); } .ds-tarjeta h3 { margin: 0 0 8px; font-size: 1.0625rem; font-weight: 800; } .ds-tarjeta p { margin: 0; font-size: 0.9375rem; color: var(--texto-2, #50473e); }"
+    },
+    {
+      "name": "Tarjeta de última lectura",
+      "kind": "custom",
+      "refersTo": "estado-ok",
+      "description": "Firma: la última lectura teñida entera con el tono de su estado, entra con un paso de 120 ms con resorte.",
+      "html": "<section class=\"ds-lectura\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg><div><p class=\"ds-palabra\">Sumó</p><p class=\"ds-titulo\">J-004820</p><p class=\"ds-detalle\">Una jaba más para el trabajador · 09:42</p></div></section>",
+      "css": ".ds-lectura { font-family: 'Nunito Sans', 'Segoe UI', system-ui, sans-serif; display: flex; align-items: flex-start; gap: 16px; padding: 16px 20px; border: 1px solid currentColor; border-radius: 22px; background: var(--ok-fondo, #e8f0d2); color: var(--ok, #2f4a0c); animation: ds-paso 120ms cubic-bezier(0.34,1.56,0.64,1); } .ds-lectura svg { width: 32px; height: 32px; flex: none; margin-top: 2px; } .ds-lectura p { margin: 0; } .ds-palabra { font-size: 1.375rem; font-weight: 800; line-height: 1.2; } .ds-titulo { margin-top: 2px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 1.0625rem; font-weight: 700; color: var(--texto, #231f1a); } .ds-detalle { font-size: 0.9375rem; font-weight: 600; } @keyframes ds-paso { from { transform: translateY(6px) scale(0.98); } }"
+    },
+    {
+      "name": "Barra inferior",
+      "kind": "nav",
+      "refersTo": "barra-inferior",
+      "description": "Píldora flotante de 68 px con cuatro pestañas; la activa se llena de verde de acción.",
+      "html": "<nav class=\"ds-barra\"><a class=\"ds-pestana ds-activa\" href=\"#\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/><path d=\"M7 12h10\"/></svg><span>Marcar</span></a><a class=\"ds-pestana\" href=\"#\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/><path d=\"M7 12h10\"/></svg><span>Horas</span></a><a class=\"ds-pestana\" href=\"#\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/><path d=\"M7 12h10\"/></svg><span>Parte</span></a><a class=\"ds-pestana\" href=\"#\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/><path d=\"M7 12h10\"/></svg><span>Resumen</span></a></nav>",
+      "css": ".ds-barra { font-family: 'Nunito Sans', 'Segoe UI', system-ui, sans-serif; height: 68px; display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px; background: var(--superficie, #fff); border: 1px solid var(--borde, #ddcfbc); border-radius: 999px; box-shadow: 0 1px 2px rgb(35 31 26 / 0.06), 0 4px 12px rgb(35 31 26 / 0.05); } .ds-pestana { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 999px; color: var(--texto-2, #50473e); font-size: 0.8125rem; font-weight: 800; text-decoration: none; transition: background-color 120ms ease-out; } .ds-pestana svg { width: 24px; height: 24px; } .ds-pestana:focus-visible { outline: 3px solid var(--accion, #1f5c34); outline-offset: 3px; } .ds-activa { background: var(--accion, #1f5c34); color: var(--texto-inverso, #fff); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "La herramienta amable",
+    "overview": "PickLog es una herramienta de campo que se siente amable sin ser un juguete. El encargado de cuadrilla la usa de pie, a pleno sol, con guantes y una sola mano libre; cada lectura responde en una sola tarjeta y el único color fuerte de la pantalla es lo que se puede tocar. El mundo nace de la app de consumo cálida, traducida al trabajo: fondo de arcilla clara, tarjetas blancas de esquinas suaves con borde tibio de 1 px, texto carbón cálido con contraste AAA y un verde de marca profundo y sólido reservado a la acción.\n\nLa densidad es baja y vertical: una columna de tarjetas separadas por 12 px, objetivos táctiles de 48 a 58 px y una barra inferior flotante en forma de píldora. Los estados de lectura (registrada, repetida, rechazada, en el equipo) tienen cada uno su propio tono y se expresan como tinte (fondo claro, texto oscuro del mismo tono), nunca con el verde de acción. Los números de conteo usan cifras tabulares; los identificadores (DNI, SKU, centro de costo, usuario) van en monoespaciada.\n\nRechaza dos cosas confirmadas por el autor: el ERP gris de formularios y el tablero verde de hojitas del rubro agro. Tampoco hay emojis, festejos ni gamificación: confirmar una jaba es un hecho, no un premio.",
+    "keyCharacteristics": [
+      "Arcilla clara de fondo, tarjetas blancas planas con borde tibio, sin sombras en el contenido.",
+      "Un solo color fuerte (verde acción sólido) y solo en lo que se toca: botón principal y pestaña activa.",
+      "Estados con tono propio, siempre como tinte, con ícono y palabra (nunca solo color).",
+      "Sans humanista redondeada de peso alto para la interfaz; mono para códigos; cifras tabulares en todo conteo.",
+      "Contraste de texto AAA (7:1) en la interfaz de campo, medido.",
+      "Movimiento corto y físico: un paso de 120 ms con resorte; nada aparece por fundido."
+    ],
+    "rules": [
+      {
+        "name": "La Regla de Una Sola Voz",
+        "body": "El verde de acción solo pinta lo que se toca: el botón principal y la pestaña activa. Una barra de progreso, un conteo o un estado \"registrada\" nunca usan `accion`; el avance usa carbón medio y lo registrado usa su oliva propio.",
+        "section": "colors"
+      },
+      {
+        "name": "La Regla del Tinte",
+        "body": "Un estado siempre es tono oscuro sobre su propio fondo claro, más ícono y palabra. Nunca un fondo saturado con texto blanco, nunca solo color.",
+        "section": "colors"
+      },
+      {
+        "name": "La Regla del 7:1",
+        "body": "Todo texto de la interfaz de campo mide al menos 7:1 contra su fondo; los límites de inputs, al menos 3:1. Un color nuevo entra con su contraste medido, no estimado.",
+        "section": "colors"
+      },
+      {
+        "name": "La Regla del Peso Alto",
+        "body": "Lo que se lee de pie va en 700 u 800. El 400 queda para texto corrido de apoyo.",
+        "section": "typography"
+      },
+      {
+        "name": "La Regla de la Cifra Tabular",
+        "body": "Todo número que cambia o se compara usa cifras tabulares (activadas en el `body`). Los identificadores van en mono; los conteos, no.",
+        "section": "typography"
+      },
+      {
+        "name": "La Regla de la Confirmación Visible",
+        "body": "En cualquier alto de pantalla, la confirmación de la última lectura se ve entera sin desplazar y sin quedar tapada por el botón fijo. Si no entra, se compacta el contenido, nunca los controles.",
+        "section": "layout"
+      },
+      {
+        "name": "La Regla de lo que Flota",
+        "body": "Una tarjeta nunca lleva sombra. Si algo no se queda fijo sobre contenido que se desplaza, no se eleva.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do reservar el verde de acción (accion) para el botón principal, la pestaña activa, el foco y los enlaces.",
+      "Do expresar todo estado como tinte de su tono propio, con ícono y palabra.",
+      "Do medir el contraste de cada texto nuevo de campo contra su fondo real: 7:1 como mínimo; 3:1 para límites de inputs.",
+      "Do usar 48 px como mínimo táctil y 56–58 px para los controles principales de campo.",
+      "Do poner DNI, SKU, códigos y usuarios en JetBrains Mono, y los conteos en Nunito Sans con cifras tabulares.",
+      "Do separar tarjetas con 12 px y usar el borde tibio de 1 px en lugar de sombra.",
+      "Do confirmar cada lectura en el mismo lugar (la tarjeta de última lectura) y anunciarla a lectores de pantalla.",
+      "Do compactar el contenido de campo cuando el alto es de 700 px o menos, para que la última lectura se vea entera sobre el «Escanear» fijo."
+    ],
+    "donts": [
+      "Don't usar el verde de acción para estados, progreso o decoración.",
+      "Don't poner sombra en tarjetas ni en nada que no flote sobre contenido desplazable.",
+      "Don't usar emojis, confeti, festejos ni mecánicas de juego.",
+      "Don't interrumpir el escaneo con ventanas emergentes; los avisos viven en la tarjeta de lectura o en la franja de conexión.",
+      "Don't hacer aparecer elementos con fundidos; el movimiento es un paso corto con resorte, y con movimiento reducido se anula.",
+      "Don't usar hojas, plantas u otros clichés agro como decoración, ni el gris de formulario de ERP.",
+      "Don't usar los verdes de marca (marca-bosque, marca-hoja) como colores de interfaz; viven en el logotipo."
+    ]
+  }
+}

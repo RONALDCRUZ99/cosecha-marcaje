@@ -53,3 +53,10 @@ backend/dist/
 
 # --- Claude Code: ajustes locales de cada máquina ---
 .claude/settings.local.json
+
+# Builds temporales de capturas
+frontend/dist-*/
+
+# Impeccable: borradores e imágenes de referencia de terceros (no se versionan)
+.impeccable/build/
+.impeccable/reference/

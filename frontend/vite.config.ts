@@ -8,7 +8,8 @@ const compartido = fileURLToPath(new URL('../compartido/src', import.meta.url))
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [vue(), vueDevTools()],
+  // DEVTOOLS=0 desactiva Vue DevTools (por ejemplo, para capturas de pantalla limpias).
+  plugins: [vue(), ...(process.env.DEVTOOLS === '0' ? [] : [vueDevTools()])],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
@@ -18,5 +19,7 @@ export default defineConfig({
   server: {
     // El dominio compartido vive fuera de frontend/: permitir servirlo en desarrollo.
     fs: { allow: ['.', compartido] },
+    // En desarrollo, /api va al backend local.
+    proxy: { '/api': 'http://localhost:8787' },
   },
 })

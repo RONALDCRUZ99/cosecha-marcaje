@@ -1,4 +1,4 @@
-import './assets/main.css'
+import './estilos/base.css'
 
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
@@ -11,4 +11,6 @@ const app = createApp(App)
 app.use(createPinia())
 app.use(router)
 
-app.mount('#app')
+// Se monta cuando la primera ruta está lista: hasta entonces se ve la pantalla de arranque
+// de index.html, nunca una página vacía (importa con señal débil en el campo).
+router.isReady().then(() => app.mount('#app'))

@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "frontend/index.html"
+        ],
+        "createdAt": "2026-12-05T20:49:12.362Z",
+        "reason": "Mundo elegido por el autor en la ronda de dirección: «App de consumo cálida» (fondo cálido teñido); registrado en el contrato de .impeccable/surfaces/"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "*",
+        "files": [
+          "frontend/index.html"
+        ],
+        "createdAt": "2026-12-05T21:12:13.843Z",
+        "reason": "Pantalla de arranque: se pinta antes de que carguen las fuentes del sistema, por eso usa la fuente del sistema; registrado en DESIGN.md por el documentador"
+      }
+    ]
+  }
+}
