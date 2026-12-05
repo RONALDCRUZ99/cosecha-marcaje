@@ -307,8 +307,10 @@ llega a la API ERP simulada en el formato del perfil, reintentando ante caídas 
 ✅ (2026-12-05; 27 pruebas nuevas, 108 en el backend; probado de punta a punta con el servidor real)
 
 ### Fase 6 — Frontend: sistema de diseño, ingreso y layouts
-- [ ] **Primero**: preparar los skills de diseño UX/UI (plugin `frontend-design` u otros que
-      elijamos) y definir con Ronaldo la dirección visual antes de escribir pantallas.
+- [x] Skill de diseño elegido e instalado en el proyecto: **Impeccable** (con hook). Taste Skill
+      queda para la página de producto (está orientado a sitios/landings).
+- [ ] `/impeccable init` (contexto del producto) y definir con Ronaldo la dirección visual
+      antes de escribir pantallas.
 - [ ] Sistema de diseño agroindustrial (ver reglas en `CLAUDE.md`): paleta, tipografía,
       íconos, componentes base. Nada de diseño genérico.
 - [ ] Pantalla de ingreso con las credenciales demo visibles; el rol abre su interfaz.

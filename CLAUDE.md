@@ -26,8 +26,8 @@ El plan por fases y las decisiones están en `docs/PLAN.md` (marcar casillas al 
   luego se empaqueta con Capacitor como APK.
 - `docs/` — plan y documentos para compartir. Cualquier otra cosa que no sea frontend ni
   backend va en su propia carpeta de raíz, nunca suelta en la raíz.
-- En la raíz solo: `README.md`, `CLAUDE.md`, `CREDENCIALES-DEMO.md`, `.github/`,
-  `.gitignore`, `.gitattributes`, `.editorconfig`, `.vscode/`.
+- En la raíz solo: `README.md`, `CLAUDE.md`, `CREDENCIALES-DEMO.md`, `.github/`, `.claude/`
+  (skills del proyecto), `.gitignore`, `.gitattributes`, `.editorconfig`, `.vscode/`.
 
 ## Comandos
 Cada carpeta (`compartido/`, `backend/`, `frontend/`) es un proyecto npm independiente; los
@@ -47,16 +47,32 @@ npx vitest run -t "redondea"               # una prueba por nombre
   `__tests__/` junto al código.
 
 ## Reglas de diseño (frontend) — obligatorias
-- **Nada de diseño genérico "hecho por IA"**: prohibido el look por defecto (degradados
-  violeta/azul, tarjetas idénticas con sombra, emojis como íconos, Inter/Roboto por defecto,
-  todo centrado, textos de relleno). Cada pantalla debe verse diseñada a propósito.
-- **Identidad agroindustrial**: paleta tomada del campo (verdes de follaje, tierra, arcilla,
-  tonos de fruta como acento), tipografía con carácter y muy legible, iconografía coherente
-  de una sola librería, datos presentados con claridad (tablas y cifras alineadas).
-- **Campo (APK)**: pensado para sol directo, guantes y prisa: alto contraste, botones grandes,
-  feedback visual y sonoro inmediato en cada lectura, una tarea por pantalla.
-- **Admin (web)**: responsive de verdad (celular, tablet, escritorio), denso pero ordenado.
-- Usar el plugin/skill `frontend-design` si está instalado.
+Skill instalado en el proyecto: **Impeccable** (`.claude/skills/impeccable`, con hook que
+revisa cada archivo de interfaz editado). Usarlo para dirección, crítica y pulido
+(`/impeccable critique`, `/impeccable polish`, `/impeccable quieter`…). Sus hallazgos se
+corrigen, no se ignoran sin motivo.
+
+- **Nada de diseño genérico "hecho por IA"** ni clichés agro: sin "verde hoja neón", sin
+  tractores ni ilustraciones infantiles, sin tarjetas flotantes con sombra para cada dato,
+  sin degradados de adorno, sin emojis como íconos.
+- **Paleta mineral e industrial**: base de neutros (pizarra, arcilla clara, blanco cálido /
+  papel). Los colores intensos se reservan para **estados semánticos**: óptimo (verde bosque
+  profundo), alerta (ámbar industrial), rechazo / detenido (rojo óxido).
+- **Tipografía**: nada de Inter/Roboto por defecto. Una sans con carácter técnico para la
+  interfaz y una **monoespaciada** para SKU, DNI, códigos de lote y centro de costo. La
+  elección final se hace en la Fase 6 al definir la dirección visual.
+- **Números**: `font-variant-numeric: tabular-nums` obligatorio en tablas, jabas, kg, montos
+  y fechas, para que las columnas queden alineadas.
+- **Campo (APK / web móvil)**: pensado para sol directo, guantes y una mano:
+  - contraste **AAA** (p. ej. carbón `#11181C` sobre papel `#F8F9FA`); **sin modo oscuro por
+    defecto**;
+  - objetivos táctiles de **48–56 px** de alto con separación amplia;
+  - una tarea por pantalla; sin popups que interrumpan el escaneo; feedback visual y sonoro
+    inmediato en cada lectura; todo funciona sin conexión.
+- **Admin (web)**: responsive de verdad (celular, tablet, escritorio). Datos densos pero
+  ordenados: grillas y tablas con divisores finos de 1 px, no una tarjeta por métrica.
+- **Datos honestos**: la demo usa datos sintéticos y lo dice; no inventar métricas ni
+  testimonios.
 
 ## Lectura de códigos — compatible con cualquier dispositivo
 Debe funcionar en celulares, PDAs y escáneres de distintas marcas. Todo pasa por una sola

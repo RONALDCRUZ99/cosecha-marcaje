@@ -50,3 +50,6 @@ __screenshots__/
 # --- backend ---
 backend/datos-trabajo/
 backend/dist/
+
+# --- Claude Code: ajustes locales de cada máquina ---
+.claude/settings.local.json
