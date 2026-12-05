@@ -217,11 +217,11 @@ Regla: las vistas llaman a stores; los stores llaman a `dominio/` y `adaptadores
 - [x] Proyecto Vite + Vue 3 + TS, Vue Router, Pinia, Vitest, ESLint, Prettier (en `frontend/`).
 - [x] Scripts: `dev`, `build`, `test`, `test:watch`, `lint`, `lint:ci`, `type-check`, `format:check`.
 - [x] GitHub Actions: lint + formato + tipos + tests + build en cada push.
-- [ ] Repo privado en GitHub (`gh repo create … --private --source . --remote origin --push`).
+- [x] Repo privado en GitHub (`gh repo create … --private --source . --remote origin --push`).
 - [x] Actualizar `CLAUDE.md` con los comandos reales.
 - [x] Estructura `frontend/`, `backend/`, `docs/`.
 
-**Listo cuando**: CI en verde con una prueba trivial.
+**Listo cuando**: CI en verde con una prueba trivial. ✅ (2026-12-05)
 
 ### Fase 1 — Dominio y cálculos (sin interfaz)
 - [ ] Tipos del modelo de datos.
