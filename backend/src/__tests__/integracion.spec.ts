@@ -220,9 +220,13 @@ describe('sincronizar la planilla', () => {
 
     const perfiles = (await (await llamar('GET', '/api/admin/integracion/perfiles')).json()) as {
       calibrado: boolean
+      direccion: string
     }[]
-    expect(perfiles).toHaveLength(7)
-    expect(perfiles.every((p) => p.calibrado)).toBe(true)
+    const entrada = perfiles.filter((p) => p.direccion === 'entrada')
+    expect(entrada).toHaveLength(7)
+    expect(entrada.every((p) => p.calibrado)).toBe(true)
+    // El de salida al ERP se calibra en el primer envío.
+    expect(perfiles.filter((p) => p.direccion === 'salida')).toHaveLength(1)
   })
 
   it('la segunda vez no encuentra cambios', async () => {

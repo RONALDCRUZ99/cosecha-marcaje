@@ -184,3 +184,16 @@ describe('configuración', () => {
     expect(() => leerConfig({ PUERTO: 'ochenta' })).toThrow('entero')
   })
 })
+
+describe('contrato OpenAPI', () => {
+  it('se publica y documenta las rutas principales', async () => {
+    const doc = (await (await get('/api/openapi.json')).json()) as {
+      openapi: string
+      paths: Record<string, unknown>
+    }
+    expect(doc.openapi).toBe('3.1.0')
+    for (const ruta of ['/api/auth/login', '/api/campo/lotes', '/api/admin/reportes/{id}/enviar']) {
+      expect(doc.paths).toHaveProperty([ruta])
+    }
+  })
+})

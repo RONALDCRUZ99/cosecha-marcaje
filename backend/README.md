@@ -14,6 +14,8 @@ Variables de entorno: ver `.env.example` (todas tienen valor por defecto en desa
 `SECRETO_TOKEN` es obligatorio en producción).
 
 ## Rutas actuales
+El contrato completo está en **`GET /api/openapi.json`** (OpenAPI 3.1). Resumen:
+
 | Método | Ruta | Acceso |
 |---|---|---|
 | GET | `/api/salud` | público |
@@ -22,6 +24,16 @@ Variables de entorno: ver `.env.example` (todas tienen valor por defecto en desa
 | GET | `/api/auth/yo` | con sesión |
 | GET | `/api/catalogos` | con sesión — fundos, lotes, centros de costo, actividades, labores |
 | GET | `/api/trabajadores` | con sesión — trabajadores homologados y filtrados |
+| POST | `/api/campo/lotes` | campo o admin — jabas, horas, partes, anulaciones y eventos (idempotente por `idLote` y por id de jaba) |
+| POST | `/api/admin/jabas/{id}/anular` | admin — con motivo |
+| GET | `/api/admin/conciliacion?desde&hasta` | admin |
+| GET | `/api/admin/preplanilla?desde&hasta` | admin |
+| GET / POST | `/api/admin/reportes` | admin — "Enviar a reporte": foto del período (no se cruzan reportes vigentes) |
+| POST | `/api/admin/reportes/{id}/anular` | admin — solo si no fue enviado |
+| POST | `/api/admin/reportes/{id}/enviar` | admin — envía al ERP o reintenta |
+| GET | `/api/admin/envios` | admin — historial de envíos |
+| GET / PUT | `/api/admin/integracion/erp` | admin — conexión con el ERP (token enmascarado) |
+| POST | `/api/admin/integracion/erp/explorar` | admin — contrato del ERP y sugerencias |
 | GET | `/api/admin/datos` | admin — resumen de los datos de trabajo |
 | POST | `/api/admin/datos/restaurar` | admin — regenera los datos de ejemplo |
 | GET | `/api/admin/bitacora?limite=100` | admin — eventos, lo más reciente primero |
@@ -69,4 +81,15 @@ Claves de demo: ver `.env.example`.
   perfiles de mapeo y fuente de planilla (sincronización con detección de cambios).
 - `src/rutas/` rutas de administración de la integración.
 - El motor de mapeo vive en `../compartido/src/mapeo/` (lo usa también el frontend).
-- Próximas fases: `registro/`, `reportes/`, envío al ERP. Ver `../docs/PLAN.md`.
+- `src/registro/` recepción desde los dispositivos (validación completa en el servidor,
+  idempotencia, anulaciones).
+- `src/reportes/` conciliación, pre-planilla y reportes (foto del período).
+- `src/integracion/destinoErp.ts` envío al ERP: lee el contrato, detecta cambios, mapea con
+  el perfil de salida y envía con clave de idempotencia estable y reintentos.
+
+## Reglas por defecto (pendientes de confirmar con el negocio)
+- Anular una jaba exige motivo; el usuario de campo solo anula las suyas, el admin cualquiera.
+- Un día incluido en un reporte enviado al ERP queda cerrado: no se anulan sus jabas ni el
+  reporte.
+- Si un trabajador cosechó en dos centros de costo el mismo día, sus horas y su monto se
+  reparten en proporción a las jabas de cada uno.

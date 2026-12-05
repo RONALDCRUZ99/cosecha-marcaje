@@ -4,6 +4,7 @@
  * "calibra" con lo que la API realmente devuelve.
  */
 import {
+  ESQUEMA_PAQUETE_COSECHA,
   ESQUEMA_ACTIVIDAD,
   ESQUEMA_CENTRO_COSTO,
   ESQUEMA_FUNDO,
@@ -155,11 +156,53 @@ export function perfilesPredeterminados(): PerfilMapeo[] {
   ]
 }
 
+/**
+ * Perfil de SALIDA: nuestro paquete de cosecha → contrato del ERP. El esquema de destino se
+ * lee del ERP en el primer envío ("calibración").
+ */
+export function perfilErpPredeterminado(): PerfilMapeo {
+  return {
+    id: 'erp-parte-cosecha',
+    nombre: 'Paquete de cosecha → ERP',
+    direccion: 'salida',
+    recurso: 'partes-cosecha',
+    version: 1,
+    esquemaOrigen: ESQUEMA_PAQUETE_COSECHA,
+    esquemaDestino: VACIO,
+    huellaOrigen: '',
+    huellaDestino: '',
+    actualizado: '',
+    relaciones: [
+      directo('IdLoteEnvio', 'id'),
+      directo('FechaProceso', 'fecha'),
+      directo('CodEmpresa', 'empresaId'),
+      directo('Detalle[].IdCodigoTrabajador', 'detalle[].trabajadorId'),
+      directo('Detalle[].Fecha', 'detalle[].fecha'),
+      directo('Detalle[].CodCentroCosto', 'detalle[].centroCostoId'),
+      directo('Detalle[].CodLabor', 'detalle[].laborId'),
+      directo('Detalle[].CantidadJabas', 'detalle[].jabas'),
+      {
+        destino: 'Detalle[].HorasTrabajadas',
+        origen: 'detalle[].minutos',
+        transformaciones: [{ tipo: 'minutosAHoras', decimales: 2 }],
+      },
+      {
+        destino: 'Detalle[].ImporteBruto',
+        origen: 'detalle[].monto',
+        transformaciones: [{ tipo: 'centimosADecimal' }],
+      },
+    ],
+  }
+}
+
 export class RepositorioPerfiles {
   constructor(private readonly almacen: Almacen) {}
 
   async listar(): Promise<PerfilMapeo[]> {
-    return this.almacen.leer(COLECCION, perfilesPredeterminados)
+    const guardados = await this.almacen.leer(COLECCION, todosLosPredeterminados)
+    // Perfiles nuevos de versiones posteriores se agregan sin pisar los guardados.
+    const faltantes = todosLosPredeterminados().filter((p) => !guardados.some((g) => g.id === p.id))
+    return [...guardados, ...faltantes]
   }
 
   async obtener(id: string): Promise<PerfilMapeo | undefined> {
@@ -175,6 +218,10 @@ export class RepositorioPerfiles {
   }
 
   async restaurar(): Promise<void> {
-    await this.almacen.escribir(COLECCION, perfilesPredeterminados())
+    await this.almacen.escribir(COLECCION, todosLosPredeterminados())
   }
+}
+
+function todosLosPredeterminados(): PerfilMapeo[] {
+  return [...perfilesPredeterminados(), perfilErpPredeterminado()]
 }

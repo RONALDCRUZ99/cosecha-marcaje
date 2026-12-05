@@ -14,11 +14,16 @@ import { RepositorioDatos } from './datos/repositorio'
 import { crearApiErp } from './externos/erp'
 import { crearApiPlanilla } from './externos/planilla'
 import { simulacionReal, type Simulacion } from './externos/simulacion'
-import type { DependenciasHttp } from './integracion/clienteHttp'
+import { ErrorIntegracion, type DependenciasHttp } from './integracion/clienteHttp'
+import { DestinoErp } from './integracion/destinoErp'
 import { FuentePlanilla } from './integracion/fuentePlanilla'
 import { RepositorioPerfiles } from './integracion/perfiles'
 import { Bitacora } from './log/bitacora'
+import { OPENAPI } from './openapi'
+import { RegistroCampo, ErrorRegistro } from './registro/registro'
+import { ErrorReporte, Reportes } from './reportes/reportes'
 import { rutasIntegracion } from './rutas/integracion'
+import { rutasCampo, rutasOperacion } from './rutas/operacion'
 
 export interface Dependencias {
   config: Config
@@ -53,6 +58,22 @@ export function crearApp({
     http,
     reloj,
   })
+  const reportes = new Reportes(almacen, datos, reloj)
+  const registro = new RegistroCampo({
+    almacen,
+    datos,
+    bitacora,
+    fechasEnviadas: () => reportes.fechasEnviadas(),
+  })
+  const destino = new DestinoErp({
+    almacen,
+    externos: config.externos,
+    perfiles,
+    reportes,
+    bitacora,
+    http,
+    reloj,
+  })
   const conSesion = requiereSesion(config.secretoToken)
 
   const app = new Hono<{ Variables: VariablesSesion }>()
@@ -63,12 +84,20 @@ export function crearApp({
     if (error instanceof HTTPException) {
       return c.json({ error: error.message }, error.status)
     }
+    if (error instanceof ErrorRegistro || error instanceof ErrorReporte) {
+      return c.json({ error: error.message }, error.estadoHttp)
+    }
+    if (error instanceof ErrorIntegracion) {
+      return c.json({ error: `No se pudo consultar la API externa: ${error.message}` }, 502)
+    }
     console.error(error)
     return c.json({ error: 'Error interno del servidor' }, 500)
   })
   app.notFound((c) => c.json({ error: 'Ruta no encontrada' }, 404))
 
   // ── Público ────────────────────────────────────────────────────────────────
+
+  app.get('/api/openapi.json', (c) => c.json(OPENAPI))
 
   app.get('/api/salud', (c) => c.json({ estado: 'ok', hora: reloj().toISOString() }))
 
@@ -139,6 +168,9 @@ export function crearApp({
     await datos.reemplazarTodo(generados)
     await perfiles.restaurar()
     await fuente.restaurar()
+    await destino.restaurar()
+    await almacen.escribir('reportes', [])
+    await almacen.escribir('registro-lotes', {})
     await bitacora.registrar({
       tipo: 'datos-restaurados',
       usuarioId: c.var.usuario.id,
@@ -154,6 +186,13 @@ export function crearApp({
   })
 
   admin.route('/integracion', rutasIntegracion({ fuente, perfiles, bitacora, reloj }))
+  admin.route('/', rutasOperacion({ registro, reportes, destino, perfiles, bitacora }))
+
+  // Dispositivos de campo (también el administrador puede registrar).
+  const campo = new Hono<{ Variables: VariablesSesion }>()
+  campo.use('*', conSesion, requiereRol('campo', 'admin'))
+  campo.route('/', rutasCampo({ registro }))
+  app.route('/api/campo', campo)
 
   app.route('/api/admin', admin)
 

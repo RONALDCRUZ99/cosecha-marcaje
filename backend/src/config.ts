@@ -13,6 +13,8 @@ export interface Config {
 export interface ConfigExternos {
   /** URL base de la API de planilla que consume nuestro backend (por defecto, la simulada). */
   planillaUrl: string
+  /** URL base de la API del ERP a la que se envían los partes (por defecto, la simulada). */
+  erpUrl: string
   planillaApiKey: string
   erpApiKey: string
   /** Latencia simulada de cada respuesta, en milisegundos. */
@@ -41,6 +43,7 @@ export function leerConfig(env: Record<string, string | undefined> = process.env
     externos: {
       planillaUrl: env.PLANILLA_URL?.trim() || `http://localhost:${puerto}/externo/planilla/v1`,
       planillaApiKey: env.PLANILLA_API_KEY?.trim() || 'demo-planilla-clave',
+      erpUrl: env.ERP_URL?.trim() || `http://localhost:${puerto}/externo/erp/v1`,
       erpApiKey: env.ERP_API_KEY?.trim() || 'demo-erp-clave',
       latenciaMinMs: entero(env.LATENCIA_MIN_MS, 300),
       latenciaMaxMs: entero(env.LATENCIA_MAX_MS, 800),

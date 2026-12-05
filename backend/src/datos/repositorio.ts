@@ -91,6 +91,18 @@ export class RepositorioDatos {
     return this.almacen.leer('partes', () => [])
   }
 
+  async guardarJabas(jabas: DatosDemo['jabas']): Promise<void> {
+    await this.almacen.escribir('jabas', jabas)
+  }
+
+  async guardarHoras(horas: DatosDemo['horas']): Promise<void> {
+    await this.almacen.escribir('horas', horas)
+  }
+
+  async guardarPartes(partes: DatosDemo['partes']): Promise<void> {
+    await this.almacen.escribir('partes', partes)
+  }
+
   async resumen(): Promise<ResumenDatos> {
     const [catalogos, trabajadores, jabas, horas, partes] = await Promise.all([
       this.catalogos(),

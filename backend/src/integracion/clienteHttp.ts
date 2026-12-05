@@ -40,10 +40,15 @@ export class ErrorIntegracion extends Error {
     readonly estadoHttp?: number,
     /** Segundos que la API pidió esperar antes de reintentar (cabecera Retry-After). */
     readonly reintentarEnSeg?: number,
+    /** Cuerpo JSON de la respuesta de error, si lo hubo (p. ej. la lista de campos que fallan). */
+    readonly cuerpo?: unknown,
   ) {
     super(mensaje)
     this.name = 'ErrorIntegracion'
   }
+
+  /** Llamadas HTTP hechas hasta el error (incluidos los reintentos). */
+  intentos?: number
 }
 
 export interface ResultadoDescarga {
@@ -123,11 +128,50 @@ export async function descargarRegistros(
   return { registros, paginas: pagina - 1, intentos }
 }
 
+/** Petición distinta de un GET simple (p. ej. el envío al ERP). */
+export interface Peticion {
+  metodo: 'GET' | 'POST' | 'PUT'
+  cuerpo?: unknown
+  cabeceras?: Record<string, string>
+}
+
+/**
+ * Envía JSON a la API (p. ej. un parte al ERP) con los mismos reintentos que la descarga.
+ * Reintentar un POST es seguro solo si la API es idempotente: por eso el llamador debe enviar
+ * una cabecera de idempotencia estable.
+ */
+export async function enviarJson(
+  conexion: Pick<ConexionApi, 'urlBase' | 'autenticacion' | 'tiempoMaxMs' | 'reintentos'>,
+  ruta: string,
+  cuerpo: unknown,
+  cabeceras: Record<string, string>,
+  deps: DependenciasHttp,
+): Promise<{ cuerpo: unknown; estadoHttp: number; intentos: number }> {
+  const r = await pedirConReintentos(unirUrl(conexion.urlBase, ruta), conexion, deps, {
+    metodo: 'POST',
+    cuerpo,
+    cabeceras,
+  })
+  return { cuerpo: r.cuerpo, estadoHttp: r.estadoHttp, intentos: r.llamadas }
+}
+
+/** GET de un documento JSON (p. ej. el esquema que publica una API). */
+export async function obtenerJson(
+  conexion: Pick<ConexionApi, 'urlBase' | 'autenticacion' | 'tiempoMaxMs' | 'reintentos'>,
+  ruta: string,
+  deps: DependenciasHttp,
+): Promise<unknown> {
+  return (await pedirConReintentos(unirUrl(conexion.urlBase, ruta), conexion, deps)).cuerpo
+}
+
+type ConexionMinima = Pick<ConexionApi, 'autenticacion' | 'tiempoMaxMs' | 'reintentos'>
+
 async function pedirConReintentos(
   url: string,
-  conexion: ConexionApi,
+  conexion: ConexionMinima,
   deps: DependenciasHttp,
-): Promise<{ cuerpo: unknown; llamadas: number }> {
+  peticion: Peticion = { metodo: 'GET' },
+): Promise<{ cuerpo: unknown; estadoHttp: number; llamadas: number }> {
   let ultimoError: ErrorIntegracion | undefined
   for (let intento = 0; intento <= conexion.reintentos; intento++) {
     if (intento > 0) {
@@ -139,28 +183,49 @@ async function pedirConReintentos(
       await deps.esperar(espera)
     }
     try {
-      return { cuerpo: await pedir(url, conexion, deps), llamadas: intento + 1 }
+      const r = await pedir(url, conexion, deps, peticion)
+      return { ...r, llamadas: intento + 1 }
     } catch (error) {
       if (!(error instanceof ErrorIntegracion)) throw error
       ultimoError = error
-      const reintentable =
-        error.estadoHttp === undefined || error.estadoHttp === 429 || error.estadoHttp >= 500
-      if (!reintentable) throw error
+      error.intentos = intento + 1
+      if (!esReintentable(error)) throw error
     }
   }
-  throw new ErrorIntegracion(
+  const agotado = new ErrorIntegracion(
     `Sin respuesta después de ${conexion.reintentos + 1} intentos: ${ultimoError?.message}`,
     ultimoError?.estadoHttp,
+    undefined,
+    ultimoError?.cuerpo,
   )
+  agotado.intentos = conexion.reintentos + 1
+  throw agotado
 }
 
-async function pedir(url: string, conexion: ConexionApi, deps: DependenciasHttp): Promise<unknown> {
+/** Caídas de red, 429 y 5xx se reintentan; los errores del cliente (4xx) no. */
+export function esReintentable(error: ErrorIntegracion): boolean {
+  return error.estadoHttp === undefined || error.estadoHttp === 429 || error.estadoHttp >= 500
+}
+
+async function pedir(
+  url: string,
+  conexion: ConexionMinima,
+  deps: DependenciasHttp,
+  peticion: Peticion,
+): Promise<{ cuerpo: unknown; estadoHttp: number }> {
   const control = new AbortController()
   const reloj = setTimeout(() => control.abort(), conexion.tiempoMaxMs)
   let respuesta: Response
   try {
     respuesta = await deps.fetch(url, {
-      headers: { Accept: 'application/json', ...cabecerasDeAutenticacion(conexion.autenticacion) },
+      method: peticion.metodo,
+      headers: {
+        Accept: 'application/json',
+        ...(peticion.cuerpo !== undefined ? { 'Content-Type': 'application/json' } : {}),
+        ...cabecerasDeAutenticacion(conexion.autenticacion),
+        ...peticion.cabeceras,
+      },
+      ...(peticion.cuerpo !== undefined ? { body: JSON.stringify(peticion.cuerpo) } : {}),
       signal: control.signal,
     })
   } catch (error) {
@@ -175,14 +240,21 @@ async function pedir(url: string, conexion: ConexionApi, deps: DependenciasHttp)
   if (!respuesta.ok) {
     const retryAfter = respuesta.headers.get('Retry-After')
     const detalle = await respuesta.text().catch(() => '')
+    let cuerpo: unknown
+    try {
+      cuerpo = detalle ? JSON.parse(detalle) : undefined
+    } catch {
+      cuerpo = undefined
+    }
     throw new ErrorIntegracion(
       `La API respondió ${respuesta.status}${detalle ? `: ${detalle.slice(0, 200)}` : ''}`,
       respuesta.status,
       retryAfter && /^\d+$/.test(retryAfter) ? Number(retryAfter) : undefined,
+      cuerpo,
     )
   }
   try {
-    return await respuesta.json()
+    return { cuerpo: await respuesta.json(), estadoHttp: respuesta.status }
   } catch {
     throw new ErrorIntegracion('La API no devolvió JSON válido', respuesta.status)
   }

@@ -295,15 +295,16 @@ homologados desde la API simulada, y un cambio de campo en la API se detecta. �
 31 pruebas del motor en `compartido/`, 20 de integración en `backend/`)
 
 ### Fase 5 — Backend: registro, reportes y envío al ERP
-- [ ] Recepción por lotes de jabas, horas y partes desde los dispositivos (idempotente, para
+- [x] Recepción por lotes de jabas, horas y partes desde los dispositivos (idempotente, para
       que la cola offline del APK pueda reintentar sin duplicar); anulaciones con motivo.
-- [ ] Conciliación y pre-planilla (usando `compartido/`); snapshot de reporte enviado.
-- [ ] Envío al ERP: paquete canónico → perfil → envío con id único, reintentos, estados
+- [x] Conciliación y pre-planilla (usando `compartido/`); snapshot de reporte enviado.
+- [x] Envío al ERP: paquete canónico → perfil → envío con id único, reintentos, estados
       *pendiente / enviado / rechazado*, bitácora de envíos.
-- [ ] Contrato de la API documentado (OpenAPI).
+- [x] Contrato de la API documentado (OpenAPI, en `/api/openapi.json`).
 
 **Listo cuando**: un día completo de datos sintéticos se concilia, se arma la pre-planilla y
 llega a la API ERP simulada en el formato del perfil, reintentando ante caídas sin duplicar.
+✅ (2026-12-05; 27 pruebas nuevas, 108 en el backend; probado de punta a punta con el servidor real)
 
 ### Fase 6 — Frontend: sistema de diseño, ingreso y layouts
 - [ ] **Primero**: preparar los skills de diseño UX/UI (plugin `frontend-design` u otros que
@@ -378,8 +379,8 @@ agregada; las jabas por trabajador se obtienen contando.
       trabajador escaneado se rechaza.
 - [ ] SKU ya registrado para **otro** trabajador o en otro día: ¿error, aviso o reasignar?
       *Por ahora se rechaza y queda en el log; reasignar sería una anulación desde admin.*
-- [ ] Cuándo y quién puede **eliminar jabas** (deshacer inmediato en campo vs. anulación
-      con motivo desde admin).
-- [ ] **Logs / auditoría**: registrar cada lectura (válida o rechazada), cada eliminación y
-      anulación con usuario, dispositivo, hora y motivo; visible en admin. Las jabas
-      eliminadas no se borran: se marcan como anuladas.
+- [ ] Cuándo y quién puede **eliminar jabas**. *Por defecto: siempre con motivo; campo anula
+      solo las suyas, admin cualquiera; nadie anula jabas de un día ya enviado al ERP.*
+- [x] **Logs / auditoría**: bitácora con ingresos, sincronizaciones, lotes de campo, lecturas
+      que envía el dispositivo (incluidas las rechazadas), anulaciones con motivo, reportes y
+      envíos al ERP. Las jabas anuladas no se borran: se marcan.

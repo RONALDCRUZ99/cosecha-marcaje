@@ -89,6 +89,8 @@ export interface PerfilMapeo {
   esquemaDestino: Esquema
   /** Huella del esquema de origen cuando se guardó el perfil; detecta cambios de la API. */
   huellaOrigen: string
+  /** Huella del esquema de destino (perfiles de salida: detecta cambios del contrato del ERP). */
+  huellaDestino?: string
   relaciones: Relacion[]
   actualizado: string
 }

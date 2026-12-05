@@ -106,3 +106,38 @@ export const ESQUEMA_TIPO_PLANILLA: Esquema = {
     campo('nombre', 'texto', 'Nombre', { alias: ['DescPlanilla'] }),
   ],
 }
+
+/** Nuestro paquete de cosecha, como ORIGEN del perfil de salida hacia el ERP. */
+export const ESQUEMA_PAQUETE_COSECHA: Esquema = {
+  campos: [
+    campo('id', 'texto', 'Identificador único del envío', { alias: ['IdLoteEnvio', 'IdEnvio'] }),
+    campo('fecha', 'fecha', 'Fecha de proceso', {
+      formato: 'AAAA-MM-DD',
+      alias: ['FechaProceso', 'FechaEnvio'],
+    }),
+    campo('empresaId', 'texto', 'Empresa', { alias: ['CodEmpresa', 'IdEmpresa'] }),
+    campo('desde', 'fecha', 'Primer día del reporte', { formato: 'AAAA-MM-DD' }),
+    campo('hasta', 'fecha', 'Último día del reporte', { formato: 'AAAA-MM-DD' }),
+    campo('detalle', 'lista', 'Una línea por trabajador, día, centro de costo y labor', {
+      tipoElemento: 'objeto',
+      alias: ['Detalle', 'Lineas'],
+    }),
+    campo('detalle[].trabajadorId', 'texto', 'Código del trabajador', {
+      alias: ['IdCodigoTrabajador', 'CodTrabajador'],
+    }),
+    campo('detalle[].fecha', 'fecha', 'Día trabajado', { formato: 'AAAA-MM-DD', alias: ['Fecha'] }),
+    campo('detalle[].centroCostoId', 'texto', 'Centro de costo', {
+      alias: ['CodCentroCosto', 'CentroCosto'],
+    }),
+    campo('detalle[].laborId', 'texto', 'Labor', { alias: ['CodLabor', 'Labor'] }),
+    campo('detalle[].jabas', 'entero', 'Jabas cosechadas', {
+      alias: ['CantidadJabas', 'Jabas'],
+    }),
+    campo('detalle[].minutos', 'entero', 'Minutos trabajados', {
+      alias: ['MinutosTrabajados', 'HorasTrabajadas'],
+    }),
+    campo('detalle[].monto', 'entero', 'Monto bruto referencial en céntimos', {
+      alias: ['ImporteBruto', 'Monto'],
+    }),
+  ],
+}
