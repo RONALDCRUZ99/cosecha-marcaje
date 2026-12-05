@@ -3,7 +3,7 @@
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Qué es
-Demo 01 de la suite **Soluciones para agroindustrias** (portafolio rcruzh.com), pensada como
+**PickLog** (logos en `Logos/`). Demo 01 de la suite **Soluciones para agroindustrias** (portafolio rcruzh.com), pensada como
 **producto vendible**, no solo como proyecto: marcaje de cosecha por jabas (escaneo de QR del
 trabajador + SKU de jabas) que alimenta una **pre-planilla referencial** y se envía al ERP.
 Solo labor de cosecha; la escalabilidad se cuenta, no se implementa.
@@ -26,6 +26,7 @@ El plan por fases y las decisiones están en `docs/PLAN.md` (marcar casillas al 
   luego se empaqueta con Capacitor como APK.
 - `docs/` — plan y documentos para compartir. Cualquier otra cosa que no sea frontend ni
   backend va en su propia carpeta de raíz, nunca suelta en la raíz.
+- `Logos/` — logos de PickLog (marca).
 - En la raíz solo: `README.md`, `CLAUDE.md`, `CREDENCIALES-DEMO.md`, `PRODUCT.md` y
   `DESIGN.md` (contexto de producto y diseño que lee Impeccable), `.impeccable/`, `.github/`,
   `.claude/` (skills del proyecto), `.gitignore`, `.gitattributes`, `.editorconfig`, `.vscode/`.

@@ -69,11 +69,16 @@ cada integración.
   `campo.demo` (APK).
 - Backend completo (fases 2–5): API documentada en `/api/openapi.json`.
 - **Clean room**: nombres neutros; ni empresas, ni ERPs propietarios, ni personas reales.
-- **Por decidir:** nombre del producto (el autor pidió propuestas); tiempo máximo entre el
+- **Por decidir:** tiempo máximo entre el
   QR del trabajador y sus jabas; reglas definitivas de anulación de jabas.
 
 ## Brand Commitments
 
+- **Nombre: PickLog** (elegido por el autor, 2026-12-05). Bajada del logo: "Harvest & Data
+  Tracking".
+- **Logos** en `Logos/`: isotipo (jaba + barras ascendentes + check en flecha) y logotipo
+  horizontal. Colores de marca: verde bosque profundo y verde hoja. Hoy solo hay JPG con
+  fondo; faltan versiones vectoriales con fondo transparente.
 - Pertenece a la suite **"Soluciones para agroindustrias"** del portafolio rcruzh.com; las
   demos 02–04 reutilizan sus datos maestros.
 - Debe leerse como **producto**, no como ejercicio de portafolio.

@@ -1,4 +1,4 @@
-# Plan de trabajo — Demo 01 Cosecha (marcaje por jabas y pre-planilla)
+# Plan de trabajo — PickLog (Demo 01: marcaje de cosecha por jabas y pre-planilla)
 
 Plan por fases para cumplir el MVP y el "Terminado cuando" del `../README.md`.
 Cada fase termina con algo que se puede ver o probar, y con commit propio.
