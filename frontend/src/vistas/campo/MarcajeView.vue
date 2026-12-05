@@ -56,7 +56,8 @@ const MOTIVOS: Record<MotivoRechazo, string> = {
 }
 
 const sesion = useSesion()
-const ruta = useRoute()
+// Puede no haber router (pruebas de componente): por eso el acceso opcional.
+const ruta = useRoute() as ReturnType<typeof useRoute> | undefined
 const enLinea = ref(typeof navigator === 'undefined' ? true : navigator.onLine)
 const actualizarConexion = () => (enLinea.value = navigator.onLine)
 const trabajadores = ref<Trabajador[]>([])
@@ -105,7 +106,7 @@ onMounted(async () => {
     cargandoPlanilla.value = false
   }
   // Solo en desarrollo: ?pasos=N avanza N lecturas del guion (capturas y pruebas manuales).
-  const pasos = Number(ruta.query.pasos)
+  const pasos = Number(ruta?.query.pasos)
   if (import.meta.env.DEV && Number.isInteger(pasos)) {
     for (let i = 0; i < Math.min(pasos, 50); i++) escanear()
   }
