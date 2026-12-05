@@ -11,15 +11,25 @@ import { autenticar, usuariosDemoPublicos } from './auth/usuarios'
 import type { Config } from './config'
 import { generarDatosDemo } from './datos/generador'
 import { RepositorioDatos } from './datos/repositorio'
+import { crearApiErp } from './externos/erp'
+import { crearApiPlanilla } from './externos/planilla'
+import { simulacionReal, type Simulacion } from './externos/simulacion'
 import { Bitacora } from './log/bitacora'
 
 export interface Dependencias {
   config: Config
   almacen: Almacen
   reloj?: () => Date
+  /** Azar y espera de las APIs externas simuladas (inyectables para pruebas). */
+  simulacion?: Simulacion
 }
 
-export function crearApp({ config, almacen, reloj = () => new Date() }: Dependencias) {
+export function crearApp({
+  config,
+  almacen,
+  reloj = () => new Date(),
+  simulacion = simulacionReal,
+}: Dependencias) {
   const bitacora = new Bitacora(almacen, reloj)
   const datos = new RepositorioDatos(almacen)
   const conSesion = requiereSesion(config.secretoToken)
@@ -111,6 +121,21 @@ export function crearApp({ config, almacen, reloj = () => new Date() }: Dependen
   })
 
   app.route('/api/admin', admin)
+
+  // ── APIs EXTERNAS SIMULADAS ────────────────────────────────────────────────
+  // Viven en este mismo servidor solo por comodidad de la demo; se consumen por HTTP como si
+  // fueran sistemas de otra empresa, con su propio formato, autenticación y errores.
+
+  app.route(
+    '/externo/planilla/v1',
+    crearApiPlanilla({
+      repositorio: datos,
+      config: config.externos,
+      simulacion,
+      semilla: config.semillaDatos,
+    }),
+  )
+  app.route('/externo/erp/v1', crearApiErp({ almacen, config: config.externos, simulacion, reloj }))
 
   return app
 }

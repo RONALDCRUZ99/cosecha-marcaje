@@ -271,14 +271,14 @@ En la demo web habrá un "simulador de escáner" para probar sin hardware.
 **Listo cuando**: se hace login con ambos usuarios por HTTP y el rol limita las rutas. ✅ (2026-12-05, 39 pruebas)
 
 ### Fase 3 — Backend: APIs externas simuladas
-- [ ] `externos/planilla`: trabajadores y catálogos con nombres de campo distintos a los
+- [x] `externos/planilla`: trabajadores y catálogos con nombres de campo distintos a los
       nuestros (p. ej. `IdCodigoTrabajador`, `NroDocumento`, `EstadoLaboral`), API key,
       paginación, latencia 300–800 ms, errores ocasionales; incluye otras labores para
       demostrar el filtrado.
-- [ ] `externos/erp`: recibe paquetes; responde acuse, rechazo por validación o caída
+- [x] `externos/erp`: recibe paquetes; responde acuse, rechazo por validación o caída
       temporal; detecta duplicados por id.
 
-**Listo cuando**: ambas APIs responden por HTTP y sus comportamientos tienen pruebas.
+**Listo cuando**: ambas APIs responden por HTTP y sus comportamientos tienen pruebas. ✅ (2026-12-05, 22 pruebas nuevas)
 
 ### Fase 4 — Backend: motor de mapeo e ingesta de planilla
 - [ ] Motor de mapeo (puro, con pruebas): inferir esquema de un JSON, aplicar perfil,
@@ -304,6 +304,8 @@ homologados desde la API simulada, y un cambio de campo en la API se detecta.
 llega a la API ERP simulada en el formato del perfil, reintentando ante caídas sin duplicar.
 
 ### Fase 6 — Frontend: sistema de diseño, ingreso y layouts
+- [ ] **Primero**: preparar los skills de diseño UX/UI (plugin `frontend-design` u otros que
+      elijamos) y definir con Ronaldo la dirección visual antes de escribir pantallas.
 - [ ] Sistema de diseño agroindustrial (ver reglas en `CLAUDE.md`): paleta, tipografía,
       íconos, componentes base. Nada de diseño genérico.
 - [ ] Pantalla de ingreso con las credenciales demo visibles; el rol abre su interfaz.
