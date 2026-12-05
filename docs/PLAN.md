@@ -259,16 +259,16 @@ En la demo web habrá un "simulador de escáner" para probar sin hardware.
 - [x] Conciliación con tolerancia y casos borde; pre-planilla con resúmenes.
 
 ### Fase 2 — Backend: base
-- [ ] Mover el dominio a `compartido/` (con sus pruebas) y usarlo desde frontend y backend.
-- [ ] `backend/`: Node + TS + Hono, Vitest, lint, formato; job propio en el CI.
-- [ ] Usuarios demo (`admin.demo`, `campo.demo`), login, token y control por rol.
-- [ ] Generador de datos sintéticos con semilla fija (1 empresa, 2 fundos, 6 lotes, centros
+- [x] Mover el dominio a `compartido/` (con sus pruebas) y usarlo desde frontend y backend.
+- [x] `backend/`: Node + TS + Hono, Vitest, lint, formato; job propio en el CI.
+- [x] Usuarios demo (`admin.demo`, `campo.demo`), login, token y control por rol.
+- [x] Generador de datos sintéticos con semilla fija (1 empresa, 2 fundos, 6 lotes, centros
       de costo, actividades y labores —solo cosecha habilitada—, 40 trabajadores con algunos
       cesados/de vacaciones, 1 semana de jabas y horas).
-- [ ] Almacén en archivos JSON + "restaurar datos de ejemplo".
-- [ ] Bitácora de eventos.
+- [x] Almacén en archivos JSON + "restaurar datos de ejemplo".
+- [x] Bitácora de eventos.
 
-**Listo cuando**: se hace login con ambos usuarios por HTTP y el rol limita las rutas.
+**Listo cuando**: se hace login con ambos usuarios por HTTP y el rol limita las rutas. ✅ (2026-12-05, 39 pruebas)
 
 ### Fase 3 — Backend: APIs externas simuladas
 - [ ] `externos/planilla`: trabajadores y catálogos con nombres de campo distintos a los

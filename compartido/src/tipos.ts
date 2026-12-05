@@ -140,6 +140,9 @@ export interface ParteDiario {
 // ── Log de eventos ───────────────────────────────────────────────────────────
 
 export type TipoEvento =
+  | 'inicio-sesion'
+  | 'inicio-sesion-fallido'
+  | 'datos-restaurados'
   | 'lectura-trabajador'
   | 'lectura-jaba'
   | 'lectura-repetida'
@@ -151,7 +154,8 @@ export interface EventoLog {
   id: Id
   fechaHora: FechaHora
   tipo: TipoEvento
-  usuarioId: Id
+  /** `null` cuando no hay usuario identificado (p. ej. un ingreso fallido). */
+  usuarioId: Id | null
   dispositivo: string
   detalle: Record<string, string | number | boolean | null>
 }

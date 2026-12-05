@@ -46,3 +46,7 @@ __screenshots__/
 
 # Vite
 *.timestamp-*-*.mjs
+
+# --- backend ---
+backend/datos-trabajo/
+backend/dist/
