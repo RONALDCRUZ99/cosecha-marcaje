@@ -281,16 +281,18 @@ En la demo web habrá un "simulador de escáner" para probar sin hardware.
 **Listo cuando**: ambas APIs responden por HTTP y sus comportamientos tienen pruebas. ✅ (2026-12-05, 22 pruebas nuevas)
 
 ### Fase 4 — Backend: motor de mapeo e ingesta de planilla
-- [ ] Motor de mapeo (puro, con pruebas): inferir esquema de un JSON, aplicar perfil,
+- [x] Motor de mapeo (puro, con pruebas, en `compartido/src/mapeo/`): inferir esquema de un JSON, aplicar perfil,
       convertir tipos (fechas, decimales, céntimos, texto con ceros…), equivalencias de
       valores, obligatorios, huella del esquema y detección de cambios.
-- [ ] Perfiles guardados (entrada y salida), exportables/importables como JSON.
-- [ ] `fuentePlanilla`: consumir la API externa (auth, paginación) → filtrar (activos,
+- [x] Perfiles guardados (entrada y salida). Exportar = GET del perfil en JSON; importar = PUT de
+      relaciones y esquema. (Salida al ERP: en la Fase 5.)
+- [x] `fuentePlanilla`: consumir la API externa (auth, paginación) → filtrar (activos,
       cosecha, fundo/campaña) → mapear → servir catálogos y trabajadores a la app.
-- [ ] Endpoints para el mapeador: cargar API de muestra, sugerir relaciones, vista previa.
+- [x] Endpoints para el mapeador: cargar API de muestra, sugerir relaciones, vista previa.
 
 **Listo cuando**: con un perfil de ejemplo, la app recibe trabajadores y catálogos ya
-homologados desde la API simulada, y un cambio de campo en la API se detecta.
+homologados desde la API simulada, y un cambio de campo en la API se detecta. ✅ (2026-12-05;
+31 pruebas del motor en `compartido/`, 20 de integración en `backend/`)
 
 ### Fase 5 — Backend: registro, reportes y envío al ERP
 - [ ] Recepción por lotes de jabas, horas y partes desde los dispositivos (idempotente, para

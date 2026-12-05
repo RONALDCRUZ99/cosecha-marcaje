@@ -41,6 +41,29 @@ export class RepositorioDatos {
     ])
   }
 
+  /**
+   * Reemplaza trabajadores y catálogos con lo homologado desde la API de planilla. Conserva
+   * los datos que no vienen de la planilla (empresa y campaña).
+   */
+  async actualizarDesdePlanilla(
+    datos: Pick<DatosDemo, 'trabajadores'> &
+      Pick<
+        Catalogos,
+        'fundos' | 'lotes' | 'centrosCosto' | 'actividades' | 'labores' | 'tiposPlanilla'
+      >,
+  ): Promise<void> {
+    const { trabajadores, ...catalogos } = datos
+    const actuales = await this.catalogos()
+    await Promise.all([
+      this.almacen.escribir<Catalogos>('catalogos', {
+        empresa: actuales?.empresa ?? { id: 'E1', nombre: 'Empresa' },
+        campania: actuales?.campania ?? { id: 'CAMP', nombre: 'Campaña', cultivo: '' },
+        ...catalogos,
+      }),
+      this.almacen.escribir('trabajadores', trabajadores),
+    ])
+  }
+
   async catalogos(): Promise<Catalogos | undefined> {
     return this.almacen.leer<Catalogos | undefined>('catalogos', () => undefined)
   }

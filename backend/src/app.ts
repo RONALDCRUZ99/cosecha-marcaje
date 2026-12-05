@@ -14,7 +14,11 @@ import { RepositorioDatos } from './datos/repositorio'
 import { crearApiErp } from './externos/erp'
 import { crearApiPlanilla } from './externos/planilla'
 import { simulacionReal, type Simulacion } from './externos/simulacion'
+import type { DependenciasHttp } from './integracion/clienteHttp'
+import { FuentePlanilla } from './integracion/fuentePlanilla'
+import { RepositorioPerfiles } from './integracion/perfiles'
 import { Bitacora } from './log/bitacora'
+import { rutasIntegracion } from './rutas/integracion'
 
 export interface Dependencias {
   config: Config
@@ -22,6 +26,13 @@ export interface Dependencias {
   reloj?: () => Date
   /** Azar y espera de las APIs externas simuladas (inyectables para pruebas). */
   simulacion?: Simulacion
+  /** Cómo nuestro backend llama a las APIs externas (inyectable para pruebas). */
+  http?: DependenciasHttp
+}
+
+const httpReal: DependenciasHttp = {
+  fetch: (...args) => fetch(...args),
+  esperar: (ms) => new Promise((resolver) => setTimeout(resolver, ms)),
 }
 
 export function crearApp({
@@ -29,9 +40,19 @@ export function crearApp({
   almacen,
   reloj = () => new Date(),
   simulacion = simulacionReal,
+  http = httpReal,
 }: Dependencias) {
   const bitacora = new Bitacora(almacen, reloj)
   const datos = new RepositorioDatos(almacen)
+  const perfiles = new RepositorioPerfiles(almacen)
+  const fuente = new FuentePlanilla({
+    almacen,
+    externos: config.externos,
+    perfiles,
+    datos,
+    http,
+    reloj,
+  })
   const conSesion = requiereSesion(config.secretoToken)
 
   const app = new Hono<{ Variables: VariablesSesion }>()
@@ -93,6 +114,16 @@ export function crearApp({
 
   app.get('/api/auth/yo', conSesion, (c) => c.json(c.var.usuario))
 
+  /** Catálogos para el inicio de labor (fundo → lote → centro de costo → actividad → labor). */
+  app.get('/api/catalogos', conSesion, async (c) => {
+    const catalogos = await datos.catalogos()
+    if (!catalogos) throw new HTTPException(404, { message: 'Aún no hay catálogos cargados' })
+    return c.json(catalogos)
+  })
+
+  /** Trabajadores (ya homologados y filtrados) para validar las lecturas en el dispositivo. */
+  app.get('/api/trabajadores', conSesion, async (c) => c.json(await datos.trabajadores()))
+
   // ── Solo administrador ─────────────────────────────────────────────────────
 
   const admin = new Hono<{ Variables: VariablesSesion }>()
@@ -106,6 +137,8 @@ export function crearApp({
       fechaFin: reloj().toISOString().slice(0, 10),
     })
     await datos.reemplazarTodo(generados)
+    await perfiles.restaurar()
+    await fuente.restaurar()
     await bitacora.registrar({
       tipo: 'datos-restaurados',
       usuarioId: c.var.usuario.id,
@@ -119,6 +152,8 @@ export function crearApp({
     const limite = Math.min(Math.max(Number(c.req.query('limite')) || 100, 1), 1000)
     return c.json(await bitacora.listar(limite))
   })
+
+  admin.route('/integracion', rutasIntegracion({ fuente, perfiles, bitacora, reloj }))
 
   app.route('/api/admin', admin)
 

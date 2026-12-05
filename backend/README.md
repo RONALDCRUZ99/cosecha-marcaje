@@ -20,9 +20,18 @@ Variables de entorno: ver `.env.example` (todas tienen valor por defecto en desa
 | GET | `/api/auth/usuarios-demo` | público (usuarios y roles, sin claves) |
 | POST | `/api/auth/login` | público — `{ usuario, clave, dispositivo? }` → `{ token, expira, usuario }` |
 | GET | `/api/auth/yo` | con sesión |
+| GET | `/api/catalogos` | con sesión — fundos, lotes, centros de costo, actividades, labores |
+| GET | `/api/trabajadores` | con sesión — trabajadores homologados y filtrados |
 | GET | `/api/admin/datos` | admin — resumen de los datos de trabajo |
 | POST | `/api/admin/datos/restaurar` | admin — regenera los datos de ejemplo |
 | GET | `/api/admin/bitacora?limite=100` | admin — eventos, lo más reciente primero |
+| GET / PUT | `/api/admin/integracion/planilla` | admin — conexión (secretos enmascarados), recursos, filtros |
+| POST | `/api/admin/integracion/planilla/explorar` | admin — `{ destino }`: muestra, esquema deducido, cambios y sugerencias |
+| POST | `/api/admin/integracion/planilla/sincronizar` | admin — descarga, homologa, filtra y guarda |
+| GET | `/api/admin/integracion/planilla/resultado` | admin — última sincronización |
+| GET | `/api/admin/integracion/perfiles[/:id]` | admin — perfiles de mapeo (y su semáforo) |
+| PUT | `/api/admin/integracion/perfiles/:id` | admin — guarda relaciones (422 si hay errores) |
+| POST | `/api/admin/integracion/perfiles/:id/vista-previa` | admin — aplica relaciones (guardadas o no) a la muestra |
 
 Usuarios demo: ver `../CREDENCIALES-DEMO.md`.
 
@@ -56,5 +65,8 @@ Claves de demo: ver `.env.example`.
 - `src/datos/` generador de datos sintéticos con semilla fija.
 - `src/log/` bitácora de eventos.
 - `src/externos/` APIs externas simuladas (planilla y ERP).
-- Próximas fases: `integracion/` (mapeo,
-  fuente de planilla, envío al ERP), `registro/`, `reportes/`. Ver `../docs/PLAN.md`.
+- `src/integracion/` cliente HTTP configurable (autenticación, paginación, reintentos),
+  perfiles de mapeo y fuente de planilla (sincronización con detección de cambios).
+- `src/rutas/` rutas de administración de la integración.
+- El motor de mapeo vive en `../compartido/src/mapeo/` (lo usa también el frontend).
+- Próximas fases: `registro/`, `reportes/`, envío al ERP. Ver `../docs/PLAN.md`.

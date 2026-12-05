@@ -77,6 +77,9 @@ export interface Trabajador {
   estado: EstadoTrabajador
   tipoPlanillaId: Id
   tipoPago: TipoPago
+  /** Actividad habitual según la planilla (sirve para filtrar al personal de cosecha). */
+  actividadHabitualId?: Id
+  fechaIngreso?: Fecha
 }
 
 // ── Parámetros de pago (montos en céntimos) ──────────────────────────────────
@@ -143,6 +146,9 @@ export type TipoEvento =
   | 'inicio-sesion'
   | 'inicio-sesion-fallido'
   | 'datos-restaurados'
+  | 'sincronizacion-planilla'
+  | 'perfil-actualizado'
+  | 'configuracion-integracion'
   | 'lectura-trabajador'
   | 'lectura-jaba'
   | 'lectura-repetida'

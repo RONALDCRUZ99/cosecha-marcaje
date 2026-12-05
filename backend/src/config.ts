@@ -11,6 +11,8 @@ export interface Config {
 
 /** Parámetros de las APIs externas SIMULADAS (planilla y ERP). */
 export interface ConfigExternos {
+  /** URL base de la API de planilla que consume nuestro backend (por defecto, la simulada). */
+  planillaUrl: string
   planillaApiKey: string
   erpApiKey: string
   /** Latencia simulada de cada respuesta, en milisegundos. */
@@ -28,14 +30,16 @@ export function leerConfig(env: Record<string, string | undefined> = process.env
   if (produccion && secretoToken.length < 32) {
     throw new Error('SECRETO_TOKEN es obligatorio en producción (mínimo 32 caracteres).')
   }
+  const puerto = entero(env.PUERTO, 8787)
   return {
-    puerto: entero(env.PUERTO, 8787),
+    puerto,
     secretoToken: secretoToken || SECRETO_DESARROLLO,
     dirDatos: env.DIR_DATOS?.trim() || './datos-trabajo',
     semillaDatos: entero(env.SEMILLA_DATOS, 2026),
     horasSesion: entero(env.HORAS_SESION, 12),
     produccion,
     externos: {
+      planillaUrl: env.PLANILLA_URL?.trim() || `http://localhost:${puerto}/externo/planilla/v1`,
       planillaApiKey: env.PLANILLA_API_KEY?.trim() || 'demo-planilla-clave',
       erpApiKey: env.ERP_API_KEY?.trim() || 'demo-erp-clave',
       latenciaMinMs: entero(env.LATENCIA_MIN_MS, 300),
