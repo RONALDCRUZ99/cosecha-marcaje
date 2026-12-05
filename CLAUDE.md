@@ -26,8 +26,9 @@ El plan por fases y las decisiones están en `docs/PLAN.md` (marcar casillas al 
   luego se empaqueta con Capacitor como APK.
 - `docs/` — plan y documentos para compartir. Cualquier otra cosa que no sea frontend ni
   backend va en su propia carpeta de raíz, nunca suelta en la raíz.
-- En la raíz solo: `README.md`, `CLAUDE.md`, `CREDENCIALES-DEMO.md`, `.github/`, `.claude/`
-  (skills del proyecto), `.gitignore`, `.gitattributes`, `.editorconfig`, `.vscode/`.
+- En la raíz solo: `README.md`, `CLAUDE.md`, `CREDENCIALES-DEMO.md`, `PRODUCT.md` y
+  `DESIGN.md` (contexto de producto y diseño que lee Impeccable), `.impeccable/`, `.github/`,
+  `.claude/` (skills del proyecto), `.gitignore`, `.gitattributes`, `.editorconfig`, `.vscode/`.
 
 ## Comandos
 Cada carpeta (`compartido/`, `backend/`, `frontend/`) es un proyecto npm independiente; los

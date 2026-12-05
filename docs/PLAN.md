@@ -309,7 +309,7 @@ llega a la API ERP simulada en el formato del perfil, reintentando ante caídas 
 ### Fase 6 — Frontend: sistema de diseño, ingreso y layouts
 - [x] Skill de diseño elegido e instalado en el proyecto: **Impeccable** (con hook). Taste Skill
       queda para la página de producto (está orientado a sitios/landings).
-- [ ] `/impeccable init` (contexto del producto) y definir con Ronaldo la dirección visual
+- [x] `/impeccable init` → `PRODUCT.md` (contexto del producto) y definir con Ronaldo la dirección visual
       antes de escribir pantallas.
 - [ ] Sistema de diseño agroindustrial (ver reglas en `CLAUDE.md`): paleta, tipografía,
       íconos, componentes base. Nada de diseño genérico.
