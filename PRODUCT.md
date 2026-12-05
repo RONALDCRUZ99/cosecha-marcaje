@@ -74,11 +74,13 @@ cada integración.
 
 ## Brand Commitments
 
-- **Nombre: PickLog** (elegido por el autor, 2026-12-05). Bajada del logo: "Harvest & Data
-  Tracking".
-- **Logos** en `Logos/`: isotipo (jaba + barras ascendentes + check en flecha) y logotipo
-  horizontal. Colores de marca: verde bosque profundo y verde hoja. Hoy solo hay JPG con
-  fondo; faltan versiones vectoriales con fondo transparente.
+- **Nombre: PickLog** (elegido por el autor, 2026-12-05). Bajada oficial: **"Registro de
+  cosecha y datos"** (en español, decidido por el autor).
+- **Logos** en `Logos/` (SVG): isotipo (jaba + barras ascendentes + check en flecha),
+  logotipo horizontal, versiones para fondo oscuro, monocromo y favicon. Rediseño fiel del
+  original pedido por el autor ("hazlo y mejóralo").
+- **Colores de marca**: verde bosque `#1F4D37`; verde hoja `#4E9A31` sobre claro y
+  `#6CB648` sobre oscuro. Nombre en Poppins SemiBold (solo en el logotipo).
 - Pertenece a la suite **"Soluciones para agroindustrias"** del portafolio rcruzh.com; las
   demos 02–04 reutilizan sus datos maestros.
 - Debe leerse como **producto**, no como ejercicio de portafolio.

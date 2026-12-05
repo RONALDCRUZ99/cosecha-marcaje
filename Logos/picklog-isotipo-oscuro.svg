@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img">
+  <title>PickLog</title>
+  <defs>
+    <mask id="pl-iso-oscuro-jaba" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+      <rect width="64" height="64" fill="#fff"/>
+      <path d="M12,36 L24,48 L52.84,14.35" fill="none" stroke="#000" stroke-width="11.3" stroke-linejoin="miter" stroke-miterlimit="10"/>
+      <path d="M60,6 L57.94,20.7 L45.79,10.28 Z" fill="#000" stroke="#000" stroke-width="4.8" stroke-linejoin="miter"/>
+      <path d="M13,46 L51,46" stroke="#000" stroke-width="2.6"/>
+    </mask>
+    <mask id="pl-iso-oscuro-barras" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+      <rect width="64" height="64" fill="#fff"/>
+      <path d="M12,36 L24,48 L52.84,14.35" fill="none" stroke="#000" stroke-width="11.3" stroke-linejoin="miter" stroke-miterlimit="10"/>
+      <path d="M60,6 L57.94,20.7 L45.79,10.28 Z" fill="#000" stroke="#000" stroke-width="4.8" stroke-linejoin="miter"/>
+    </mask></defs>
+    <path d="M5,31 a3.5,3.5 0 0 1 7,0 L12,35 L52,35 L52,31 a3.5,3.5 0 0 1 7,0 L59,52 a5,5 0 0 1 -5,5 L10,57 a5,5 0 0 1 -5,-5 Z" fill="#EEF3EF" mask="url(#pl-iso-oscuro-jaba)"/>
+    <path d="M14,22 L20,22 L20,32.6 L14,32.6 Z M23,15 L29,15 L29,32.6 L23,32.6 Z M32,8 L38,8 L38,31.67 L32,32.6 Z" fill="#6CB648" mask="url(#pl-iso-oscuro-barras)"/>
+    <path d="M12,36 L24,48 L52.84,14.35" fill="none" stroke="#6CB648" stroke-width="6.5" stroke-linejoin="miter" stroke-miterlimit="10"/>
+    <path d="M60,6 L57.94,20.7 L45.79,10.28 Z" fill="#6CB648"/>
+</svg>

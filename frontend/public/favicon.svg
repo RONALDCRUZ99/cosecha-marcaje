@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img">
+  <title>PickLog</title>
+  <defs>
+    <mask id="pl-favicon-jaba" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+      <rect width="64" height="64" fill="#fff"/>
+      <path d="M12,36 L24,48 L52.84,14.35" fill="none" stroke="#000" stroke-width="13.3" stroke-linejoin="miter" stroke-miterlimit="10"/>
+      <path d="M60,6 L57.94,20.7 L45.79,10.28 Z" fill="#000" stroke="#000" stroke-width="4.8" stroke-linejoin="miter"/>
+      
+    </mask>
+    <mask id="pl-favicon-barras" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+      <rect width="64" height="64" fill="#fff"/>
+      <path d="M12,36 L24,48 L52.84,14.35" fill="none" stroke="#000" stroke-width="13.3" stroke-linejoin="miter" stroke-miterlimit="10"/>
+      <path d="M60,6 L57.94,20.7 L45.79,10.28 Z" fill="#000" stroke="#000" stroke-width="4.8" stroke-linejoin="miter"/>
+    </mask></defs>
+    <path d="M5,31 a3.5,3.5 0 0 1 7,0 L12,35 L52,35 L52,31 a3.5,3.5 0 0 1 7,0 L59,52 a5,5 0 0 1 -5,5 L10,57 a5,5 0 0 1 -5,-5 Z" fill="#1F4D37" mask="url(#pl-favicon-jaba)"/>
+    
+    <path d="M12,36 L24,48 L52.84,14.35" fill="none" stroke="#4E9A31" stroke-width="8.5" stroke-linejoin="miter" stroke-miterlimit="10"/>
+    <path d="M60,6 L57.94,20.7 L45.79,10.28 Z" fill="#4E9A31"/>
+</svg>

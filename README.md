@@ -1,6 +1,6 @@
 # PickLog — marcaje de cosecha por jabas y pre-planilla (demo configurable)
 
-![PickLog](Logos/picklog-logotipo-horizontal.jpg)
+![PickLog](Logos/picklog-logotipo.svg)
 
 > Demo 01 de la suite **Soluciones para agroindustrias** del portafolio [rcruzh.com](https://rcruzh.com).
 > **Clean room**: se construye desde cero con datos de ejemplo. Ver `../INSTRUCCIONES.md`.
