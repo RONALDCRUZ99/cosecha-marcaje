@@ -53,6 +53,12 @@ export interface DependenciasPlanilla {
   config: ConfigExternos
   simulacion: Simulacion
   semilla: number
+  /**
+   * Versión de la API que se publica (solo para la demo): la 2 simula que el proveedor
+   * cambió su API — renombra `FechaIngreso` a `FechaAlta` y entrega `NroDocumento` como
+   * número —, para mostrar cómo el mapeador detecta el cambio y se reconfigura sin código.
+   */
+  version?: () => Promise<number>
 }
 
 export function crearApiPlanilla({
@@ -60,6 +66,7 @@ export function crearApiPlanilla({
   config,
   simulacion,
   semilla,
+  version = async () => 1,
 }: DependenciasPlanilla) {
   const api = new Hono()
   api.use('*', simularRed(config, simulacion))
@@ -80,7 +87,8 @@ export function crearApiPlanilla({
       )
     }
 
-    const personal = await personalCompleto(repositorio, semilla)
+    const base = await personalCompleto(repositorio, semilla)
+    const personal = (await version()) === 2 ? base.map(aVersion2) : base
     const totalPaginas = Math.max(1, Math.ceil(personal.length / tamanio))
     return c.json({
       Datos: personal.slice((pagina - 1) * tamanio, pagina * tamanio),
@@ -212,6 +220,11 @@ function personalDeOtrasLabores(semilla: number, existentes: Trabajador[]): Pers
       FechaIngreso: fechaIngreso(i + 100),
     }
   })
+}
+
+/** La "versión 2" de la API simulada: otro nombre y otro tipo en dos campos. */
+function aVersion2({ FechaIngreso, NroDocumento, ...resto }: PersonaPlanilla) {
+  return { ...resto, NroDocumento: Number(NroDocumento), FechaAlta: FechaIngreso }
 }
 
 function enteroPositivo(valor: string | undefined, porDefecto: number): number | undefined {

@@ -34,8 +34,15 @@ export async function emitirToken(
   }
 }
 
-/** Exige un token válido y deja el usuario en `c.var.usuario`. */
-export function requiereSesion(secreto: string): MiddlewareHandler<{ Variables: VariablesSesion }> {
+/**
+ * Exige un token válido y deja el usuario en `c.var.usuario`. El vencimiento se compara con
+ * `reloj` (el mismo que emite los tokens), no con la hora del sistema: así las pruebas con
+ * un reloj fijo no dependen del día en que se corren.
+ */
+export function requiereSesion(
+  secreto: string,
+  reloj: () => Date = () => new Date(),
+): MiddlewareHandler<{ Variables: VariablesSesion }> {
   return async (c, next) => {
     const cabecera = c.req.header('Authorization') ?? ''
     const [esquema, token] = cabecera.split(' ')
@@ -44,8 +51,11 @@ export function requiereSesion(secreto: string): MiddlewareHandler<{ Variables: 
     }
     let carga: CargaToken
     try {
-      carga = (await verify(token, secreto, 'HS256')) as CargaToken
+      carga = (await verify(token, secreto, { alg: 'HS256', exp: false, iat: false })) as CargaToken
     } catch {
+      throw new HTTPException(401, { message: 'Sesión inválida o vencida' })
+    }
+    if (typeof carga.exp !== 'number' || carga.exp * 1000 <= reloj().getTime()) {
       throw new HTTPException(401, { message: 'Sesión inválida o vencida' })
     }
     const usuario = buscarUsuario(carga.sub)

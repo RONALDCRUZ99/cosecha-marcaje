@@ -336,9 +336,13 @@ llega a la API ERP simulada en el formato del perfil, reintentando ante caídas 
       arreglos: confirmación al anular, listas compactas, barra inferior, rótulos; veredicto «ship»).
 
 ### Fase 8 — Frontend admin: Integraciones (mapeador visual)
-- [ ] Lienzo estilo Power BI con Vue Flow: relaciones arrastrables, sugerencias, semáforo de
+- [x] Lienzo estilo Power BI con Vue Flow: relaciones arrastrables, sugerencias, semáforo de
       tipos, transformaciones, equivalencias de valores, obligatorios, vista previa, guardar
-      perfil, aviso de cambio de esquema.
+      perfil, aviso de cambio de esquema. Más: vista en lista (accesible y la de celular),
+      perfil de salida al ERP con vista previa del último reporte, enlaces directos
+      `?perfil=…&campo=…` y demo «la API publica la versión 2» para mostrar el cambio de esquema.
+- [x] Revisión final de Impeccable (dos rondas: etiquetas de líneas, foco del editor, semáforo
+      no solo por tono, selectores y textos; veredicto «ship»).
 
 ### Fase 9 — Frontend campo (web)
 - [ ] Inicio de labor: fundo → lote → centro de costo → actividad → labor.

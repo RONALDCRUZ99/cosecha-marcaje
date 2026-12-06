@@ -44,8 +44,9 @@ El contrato completo está en **`GET /api/openapi.json`** (OpenAPI 3.1). Resumen
 | POST | `/api/admin/integracion/planilla/sincronizar` | admin — descarga, homologa, filtra y guarda |
 | GET | `/api/admin/integracion/planilla/resultado` | admin — última sincronización |
 | GET | `/api/admin/integracion/perfiles[/:id]` | admin — perfiles de mapeo (y su semáforo) |
-| PUT | `/api/admin/integracion/perfiles/:id` | admin — guarda relaciones (422 si hay errores) |
-| POST | `/api/admin/integracion/perfiles/:id/vista-previa` | admin — aplica relaciones (guardadas o no) a la muestra |
+| PUT | `/api/admin/integracion/perfiles/:id` | admin — guarda relaciones (422 si hay errores); en la salida, también el contrato del ERP |
+| POST | `/api/admin/integracion/perfiles/:id/vista-previa` | admin — aplica relaciones (guardadas o no) a la muestra; en la salida, al último reporte |
+| GET / PUT | `/api/admin/integracion/simulacion` | admin — solo demo: la API de planilla publica la versión 1 o 2 (campo renombrado y tipo cambiado) |
 
 Usuarios demo: ver `../CREDENCIALES-DEMO.md`.
 

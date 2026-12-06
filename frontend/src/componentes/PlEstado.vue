@@ -1,13 +1,16 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, type Component } from 'vue'
 import { Check, CircleSlash, CloudUpload, Copy } from 'lucide-vue-next'
 
 export type TipoEstado = 'ok' | 'repetida' | 'rechazo' | 'cola'
 
-const props = defineProps<{ tipo: TipoEstado; texto?: string }>()
+/** `icono` reemplaza el del tono cuando el estado no es de una lectura (p. ej. el mapeador). */
+const props = defineProps<{ tipo: TipoEstado; texto?: string; icono?: Component }>()
 
 const icono = computed(
-  () => ({ ok: Check, repetida: Copy, rechazo: CircleSlash, cola: CloudUpload })[props.tipo],
+  () =>
+    props.icono ??
+    { ok: Check, repetida: Copy, rechazo: CircleSlash, cola: CloudUpload }[props.tipo],
 )
 const etiqueta = computed(
   () =>

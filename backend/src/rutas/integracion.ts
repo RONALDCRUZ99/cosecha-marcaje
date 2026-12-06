@@ -22,9 +22,20 @@ interface Dependencias {
   perfiles: RepositorioPerfiles
   bitacora: Bitacora
   reloj: () => Date
+  /** Solo demo: versión que publica la API de planilla simulada. */
+  versionPlanilla: { leer: () => Promise<number>; fijar: (v: 1 | 2) => Promise<void> }
+  /** Registros de muestra para la vista previa de los perfiles de salida. */
+  muestraSalida: () => Promise<unknown[]>
 }
 
-export function rutasIntegracion({ fuente, perfiles, bitacora, reloj }: Dependencias) {
+export function rutasIntegracion({
+  fuente,
+  perfiles,
+  bitacora,
+  reloj,
+  versionPlanilla,
+  muestraSalida,
+}: Dependencias) {
   const r = new Hono<{ Variables: VariablesSesion }>()
   const dispositivo = (c: { req: { header: (n: string) => string | undefined } }) =>
     c.req.header('X-Dispositivo') ?? 'web-admin'
@@ -84,6 +95,26 @@ export function rutasIntegracion({ fuente, perfiles, bitacora, reloj }: Dependen
 
   r.get('/planilla/resultado', async (c) => c.json(await fuente.ultimoResultado()))
 
+  // ── Solo demo: simular que el proveedor cambia su API ────────────────────
+
+  r.get('/simulacion', async (c) => c.json({ versionPlanilla: await versionPlanilla.leer() }))
+
+  r.put('/simulacion', async (c) => {
+    const cuerpo = (await c.req.json().catch(() => null)) as { versionPlanilla?: unknown } | null
+    const version = cuerpo?.versionPlanilla
+    if (version !== 1 && version !== 2) {
+      throw new HTTPException(400, { message: 'versionPlanilla debe ser 1 o 2' })
+    }
+    await versionPlanilla.fijar(version)
+    await bitacora.registrar({
+      tipo: 'configuracion-integracion',
+      usuarioId: c.var.usuario.id,
+      dispositivo: dispositivo(c),
+      detalle: { simulacion: 'version-api-planilla', version },
+    })
+    return c.json({ versionPlanilla: version })
+  })
+
   // ── Perfiles de mapeo ─────────────────────────────────────────────────────
 
   r.get('/perfiles', async (c) => {
@@ -114,13 +145,19 @@ export function rutasIntegracion({ fuente, perfiles, bitacora, reloj }: Dependen
     const cuerpo = (await c.req.json().catch(() => null)) as {
       relaciones?: unknown
       esquemaOrigen?: unknown
+      esquemaDestino?: unknown
     } | null
     const relaciones = leerRelaciones(cuerpo?.relaciones)
     const esquemaOrigen = cuerpo?.esquemaOrigen
       ? leerEsquema(cuerpo.esquemaOrigen)
       : perfil.esquemaOrigen
+    // En la salida, el destino es el contrato que publica el ERP (lo trae el mapeador).
+    const esquemaDestino =
+      perfil.direccion === 'salida' && cuerpo?.esquemaDestino
+        ? leerEsquema(cuerpo.esquemaDestino)
+        : perfil.esquemaDestino
 
-    const candidato = { ...perfil, relaciones, esquemaOrigen }
+    const candidato = { ...perfil, relaciones, esquemaOrigen, esquemaDestino }
     const validacion = validarPerfil(candidato)
     if (!validacion.valido) {
       return c.json({ error: 'El perfil tiene errores', validacion }, 422)
@@ -131,6 +168,9 @@ export function rutasIntegracion({ fuente, perfiles, bitacora, reloj }: Dependen
       huellaOrigen: esquemaOrigen.campos.length
         ? huellaEsquema(esquemaOrigen)
         : perfil.huellaOrigen,
+      ...(perfil.direccion === 'salida' && esquemaDestino.campos.length
+        ? { huellaDestino: huellaEsquema(esquemaDestino) }
+        : {}),
       actualizado: reloj().toISOString(),
     }
     await perfiles.guardar(guardado)
@@ -150,13 +190,24 @@ export function rutasIntegracion({ fuente, perfiles, bitacora, reloj }: Dependen
     const cuerpo = (await c.req.json().catch(() => ({}))) as {
       relaciones?: unknown
       registros?: unknown
+      esquemaOrigen?: unknown
+      esquemaDestino?: unknown
     }
     const relaciones =
       cuerpo.relaciones !== undefined ? leerRelaciones(cuerpo.relaciones) : perfil.relaciones
+    const esquemaOrigen = cuerpo.esquemaOrigen
+      ? leerEsquema(cuerpo.esquemaOrigen)
+      : perfil.esquemaOrigen
+    const esquemaDestino =
+      perfil.direccion === 'salida' && cuerpo.esquemaDestino
+        ? leerEsquema(cuerpo.esquemaDestino)
+        : perfil.esquemaDestino
 
     let registros: unknown[]
     if (Array.isArray(cuerpo.registros)) {
       registros = cuerpo.registros.slice(0, 20)
+    } else if (perfil.direccion === 'salida') {
+      registros = await muestraSalida()
     } else {
       const config = await fuente.configuracion()
       const recurso = config.recursos.find((x) => x.perfilId === perfil.id)
@@ -168,7 +219,7 @@ export function rutasIntegracion({ fuente, perfiles, bitacora, reloj }: Dependen
         throw aHttp(error)
       }
     }
-    const candidato = { ...perfil, relaciones }
+    const candidato = { ...perfil, relaciones, esquemaOrigen, esquemaDestino }
     return c.json({
       validacion: validarPerfil(candidato),
       resultados: registros.map((origen) => ({ origen, ...aplicarPerfil(candidato, origen) })),

@@ -231,13 +231,27 @@ export const OPENAPI = {
         parametros: id('id'),
         cuerpo: {
           type: 'object',
-          properties: { relaciones: { type: 'array' }, esquemaOrigen: { type: 'object' } },
+          properties: {
+            relaciones: { type: 'array' },
+            esquemaOrigen: { type: 'object' },
+            esquemaDestino: { type: 'object', description: 'Solo perfiles de salida' },
+          },
         },
         respuestas: { 422: error },
       }),
     },
     '/api/admin/integracion/perfiles/{id}/vista-previa': {
       post: op('Vista previa del mapeo', { rol: 'admin', parametros: id('id') }),
+    },
+    '/api/admin/integracion/simulacion': {
+      get: op('Demo: versión que publica la API de planilla simulada', { rol: 'admin' }),
+      put: op('Demo: publicar la versión 1 o 2 de la API de planilla', {
+        rol: 'admin',
+        cuerpo: {
+          type: 'object',
+          properties: { versionPlanilla: { type: 'integer', enum: [1, 2] } },
+        },
+      }),
     },
     '/api/admin/integracion/erp': {
       get: op('Conexión con el ERP (token enmascarado)', { rol: 'admin' }),

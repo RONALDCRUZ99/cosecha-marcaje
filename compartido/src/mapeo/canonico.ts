@@ -42,7 +42,7 @@ export const ESQUEMA_TRABAJADOR: Esquema = {
     campo('fechaIngreso', 'fecha', 'Fecha de ingreso', {
       ...opcional,
       formato: 'AAAA-MM-DD',
-      alias: ['FechaIngreso', 'FecIngreso'],
+      alias: ['FechaIngreso', 'FecIngreso', 'FechaAlta'],
     }),
   ],
 }

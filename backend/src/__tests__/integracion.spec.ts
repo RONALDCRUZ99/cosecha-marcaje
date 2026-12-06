@@ -447,3 +447,85 @@ describe('acceso por rol', () => {
     ).toBe(403)
   })
 })
+
+// ── Demo: el proveedor cambia su API ─────────────────────────────────────────
+
+describe('simulación de cambio de la API de planilla (versión 2)', () => {
+  it('el mapeador detecta el cambio, sugiere el campo nuevo y se corrige sin código', async () => {
+    await sincronizar()
+    const fijada = await llamar('PUT', '/api/admin/integracion/simulacion', { versionPlanilla: 2 })
+    expect(await fijada.json()).toEqual({ versionPlanilla: 2 })
+
+    // Con el perfil anterior, la sincronización se detiene y no toca los datos.
+    expect((await sincronizar()).estado).toBe('requiere-revision')
+
+    const exploracion = (await (
+      await llamar('POST', '/api/admin/integracion/planilla/explorar', { destino: 'trabajadores' })
+    ).json()) as {
+      esquema: { campos: { ruta: string; tipo: string }[] }
+      comparacion: { agregados: string[]; eliminados: string[]; cambiados: { ruta: string }[] }
+      sugerencias: { origen: string; destino: string; transformaciones?: unknown[] }[]
+      perfil: { relaciones: Relacion[] }
+    }
+    expect(exploracion.comparacion.agregados).toEqual(['FechaAlta'])
+    expect(exploracion.comparacion.eliminados).toEqual(['FechaIngreso'])
+    expect(exploracion.comparacion.cambiados.map((c) => c.ruta)).toEqual(['NroDocumento'])
+    const fecha = exploracion.sugerencias.find((s) => s.destino === 'fechaIngreso')
+    expect(fecha?.origen).toBe('FechaAlta')
+    const documento = exploracion.sugerencias.find((s) => s.destino === 'identificador')
+    expect(documento?.transformaciones).toEqual([{ tipo: 'aTexto' }])
+
+    const relaciones = exploracion.perfil.relaciones.map((rel) =>
+      rel.destino === 'fechaIngreso'
+        ? { ...rel, origen: 'FechaAlta' }
+        : rel.destino === 'identificador'
+          ? { ...rel, transformaciones: [{ tipo: 'aTexto' as const }] }
+          : rel,
+    )
+    const guardado = await llamar('PUT', '/api/admin/integracion/perfiles/planilla-trabajadores', {
+      relaciones,
+      esquemaOrigen: exploracion.esquema,
+    })
+    expect(guardado.status).toBe(200)
+    expect((await sincronizar()).estado).toBe('ok')
+    const lista = await trabajadores()
+    expect(lista).toHaveLength(40)
+    expect(typeof lista[0]?.identificador).toBe('string')
+  })
+
+  it('solo acepta las versiones 1 y 2', async () => {
+    const r = await llamar('PUT', '/api/admin/integracion/simulacion', { versionPlanilla: 3 })
+    expect(r.status).toBe(400)
+    const actual = await llamar('GET', '/api/admin/integracion/simulacion')
+    expect(await actual.json()).toEqual({ versionPlanilla: 1 })
+  })
+})
+
+describe('perfil de salida en el mapeador', () => {
+  it('guarda el contrato del ERP como destino y la vista previa usa el último reporte', async () => {
+    const explorado = (await (
+      await llamar('POST', '/api/admin/integracion/erp/explorar')
+    ).json()) as {
+      contrato: { campos: { ruta: string }[] }
+      perfil: { relaciones: Relacion[] }
+    }
+    const previaSinReportes = (await (
+      await llamar('POST', '/api/admin/integracion/perfiles/erp-parte-cosecha/vista-previa', {
+        esquemaDestino: explorado.contrato,
+      })
+    ).json()) as { resultados: unknown[]; validacion: { valido: boolean } }
+    expect(previaSinReportes.resultados).toEqual([])
+    expect(previaSinReportes.validacion.valido).toBe(true)
+
+    const r = await llamar('PUT', '/api/admin/integracion/perfiles/erp-parte-cosecha', {
+      relaciones: explorado.perfil.relaciones,
+      esquemaDestino: explorado.contrato,
+    })
+    expect(r.status).toBe(200)
+    const { perfil } = (await r.json()) as {
+      perfil: { huellaDestino: string; esquemaDestino: { campos: unknown[] } }
+    }
+    expect(perfil.huellaDestino).toMatch(/^[0-9a-f]{16}$/)
+    expect(perfil.esquemaDestino.campos.length).toBe(explorado.contrato.campos.length)
+  })
+})

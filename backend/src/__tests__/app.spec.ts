@@ -197,3 +197,17 @@ describe('contrato OpenAPI', () => {
     }
   })
 })
+
+describe('vencimiento de la sesión', () => {
+  it('se mide con el reloj del servidor: vale dentro del plazo y vence después', async () => {
+    let ahora = new Date('2026-12-05T13:00:00Z')
+    app = crearApp({ config, almacen: new AlmacenMemoria(), reloj: () => ahora })
+    const token = await ingresar('admin.demo')
+
+    ahora = new Date(ahora.getTime() + (config.horasSesion * 3600 - 60) * 1000)
+    expect((await get('/api/auth/yo', token)).status).toBe(200)
+
+    ahora = new Date(ahora.getTime() + 120 * 1000)
+    expect((await get('/api/auth/yo', token)).status).toBe(401)
+  })
+})

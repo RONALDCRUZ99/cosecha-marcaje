@@ -25,6 +25,8 @@ import { ErrorReporte, Reportes } from './reportes/reportes'
 import { rutasIntegracion } from './rutas/integracion'
 import { rutasCampo, rutasOperacion } from './rutas/operacion'
 
+const COLECCION_VERSION_PLANILLA = 'simulacion-version-planilla'
+
 export interface Dependencias {
   config: Config
   almacen: Almacen
@@ -74,7 +76,20 @@ export function crearApp({
     http,
     reloj,
   })
-  const conSesion = requiereSesion(config.secretoToken)
+  /** Versión publicada por la API de planilla simulada (la demo puede "cambiarla"). */
+  const versionPlanilla = {
+    leer: async () =>
+      (await almacen.leer<{ version: number }>(COLECCION_VERSION_PLANILLA, () => ({ version: 1 })))
+        .version,
+    fijar: (version: 1 | 2) => almacen.escribir(COLECCION_VERSION_PLANILLA, { version }),
+  }
+  /** Paquete del último reporte vigente: muestra para la vista previa del perfil de salida. */
+  const muestraSalida = async () => {
+    const vigentes = (await reportes.listar()).filter((r) => r.estado === 'vigente')
+    const ultimo = vigentes.at(-1)
+    return ultimo ? [ultimo.paquete] : []
+  }
+  const conSesion = requiereSesion(config.secretoToken, reloj)
 
   const app = new Hono<{ Variables: VariablesSesion }>()
 
@@ -168,6 +183,7 @@ export function crearApp({
     await datos.reemplazarTodo(generados)
     await perfiles.restaurar()
     await fuente.restaurar()
+    await versionPlanilla.fijar(1)
     await destino.restaurar()
     await almacen.escribir('reportes', [])
     await almacen.escribir('registro-lotes', {})
@@ -185,7 +201,10 @@ export function crearApp({
     return c.json(await bitacora.listar(limite))
   })
 
-  admin.route('/integracion', rutasIntegracion({ fuente, perfiles, bitacora, reloj }))
+  admin.route(
+    '/integracion',
+    rutasIntegracion({ fuente, perfiles, bitacora, reloj, versionPlanilla, muestraSalida }),
+  )
   admin.route('/', rutasOperacion({ registro, reportes, destino, perfiles, bitacora, datos }))
 
   // Dispositivos de campo (también el administrador puede registrar).
@@ -207,6 +226,7 @@ export function crearApp({
       config: config.externos,
       simulacion,
       semilla: config.semillaDatos,
+      version: versionPlanilla.leer,
     }),
   )
   app.route('/externo/erp/v1', crearApiErp({ almacen, config: config.externos, simulacion, reloj }))

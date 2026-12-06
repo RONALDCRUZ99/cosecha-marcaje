@@ -178,7 +178,7 @@ export function evaluarRelacion(
   if (!destino) {
     return {
       estado: 'campo-inexistente',
-      mensaje: `El destino no tiene el campo "${relacion.destino}"`,
+      mensaje: `El destino no tiene el campo «${relacion.destino}»`,
     }
   }
 
@@ -188,7 +188,7 @@ export function evaluarRelacion(
     if (!origen) {
       return {
         estado: 'campo-inexistente',
-        mensaje: `El origen no tiene el campo "${relacion.origen}"`,
+        mensaje: `El origen ya no tiene el campo «${relacion.origen}»`,
       }
     }
     tipo = {

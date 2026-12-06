@@ -387,6 +387,18 @@ Muestra una sola serie en azul de datos, sin leyenda. Las barras son finas, ancl
 ### Confirmación en la fila
 Una acción destructiva (anular un envío) se confirma en la misma fila, sin modal. Muestra una pregunta en terracota de 15 px a 700 que dice qué pasará, un botón secundario con el verbo («Sí, anular») y un botón de texto «Cancelar».
 
+### Mapeador de campos (firma de Integración)
+Vista de modelo al estilo Power BI, hecha con Vue Flow, sobre el fondo arcilla del bloque.
+- **Nodo de esquema.** Tarjeta blanca de 300 px con borde `borde-campo` y radio 16 px. La cabecera va en `fondo-hundido` y es el asa para arrastrar el nodo. Hay una fila de 44 px por campo: el nombre en mono de 13 px y el tipo en palabras («fecha DD/MM/AAAA», «lista de texto»), con un conector de 12 px en el borde. Las listas de registros son una cabecera de grupo, con sus campos con sangría.
+- **Marcas de cambio de esquema en el lado de la API.** «Nuevo» va con tinte cola, «Ya no existe» tachado con tinte rechazo (la fila se dibuja para que se vea la línea rota) y «Antes texto» con tinte repetida.
+- **Líneas.** Llevan el color de su estado: `ok`, `repetida` («falta convertir») o `rechazo` («no calza»). El trazo es de 2 px si la relación es compatible y de 3 px si no lo es, y +1,5 px cuando está elegida. Toda línea que no es compatible lleva una etiqueta-chip con el tinte de su estado, así que el semáforo nunca depende solo del tono. Las conversiones se abrevian en la etiqueta («fecha → ISO», «a horas», «3 equiv.»); el texto completo está en la Lista y en el editor. Las sugerencias son punteadas en `texto-2`, con el chip «sugerida».
+- **Orden sin cruces.** El lado propio (PickLog) conserva su orden. El lado de la API se ordena según la pareja de cada campo, y los no unidos van al final.
+- **Editor de la relación.** Panel de 22 rem a la derecha desde 1100 px; por debajo de ese ancho, va bajo el lienzo o la lista. Al abrirlo, el foco pasa al título (mono, con foco visible) y se lleva a la vista. Los parámetros llevan etiqueta visible y los selectores el mismo chevron de trazo Lucide.
+- **Lienzo / Lista.** Un segmentado en píldora con `aria-pressed` alterna entre ambas. La Lista es la ruta accesible y la vista por defecto en celular.
+- **Franja de semáforo.** Cuatro cifras (compatibles, requieren conversión, no calzan, sin relación) con divisores de 1 px.
+- **Tablas anchas que se deslizan** (vista previa). Llevan la pista visible «Desliza la tabla a la derecha…» y celdas de una línea.
+- `PlEstado` acepta un ícono propio cuando el estado no es el de una lectura: en el mapeo, convertir usa ArrowRightLeft y «sin relación» usa Minus.
+
 ## Do's and Don'ts
 
 ### Do:

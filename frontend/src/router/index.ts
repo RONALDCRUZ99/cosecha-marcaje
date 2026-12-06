@@ -104,12 +104,8 @@ const router = createRouter({
         {
           path: 'integracion',
           name: 'integracion',
-          component: () => import('@/vistas/admin/AdminPendienteView.vue'),
-          meta: pendiente(
-            'Integración',
-            'Mapeador visual de campos con la API de planilla y con el ERP.',
-            'Fase 8',
-          ),
+          component: () => import('@/vistas/admin/IntegracionView.vue'),
+          meta: { titulo: 'Integración' },
         },
         {
           path: 'trabajadores',
