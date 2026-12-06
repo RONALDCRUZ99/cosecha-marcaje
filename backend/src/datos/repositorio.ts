@@ -91,6 +91,10 @@ export class RepositorioDatos {
     return this.almacen.leer('partes', () => [])
   }
 
+  async guardarConfiguracion(c: DatosDemo['configuracion']): Promise<void> {
+    await this.almacen.escribir('configuracion', c)
+  }
+
   async guardarJabas(jabas: DatosDemo['jabas']): Promise<void> {
     await this.almacen.escribir('jabas', jabas)
   }

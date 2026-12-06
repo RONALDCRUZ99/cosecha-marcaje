@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-05T21:12:55.771Z",
+  "generatedAt": "2026-12-06T00:04:08.584Z",
   "title": "Design System: PickLog",
   "extensions": {
     "colorMeta": {
@@ -318,6 +318,21 @@
           "#d8d0c4",
           "#f3eee6"
         ]
+      },
+      "dato": {
+        "role": "tertiary",
+        "displayName": "Azul pizarra de datos",
+        "canonical": "oklch(49.7% 0.112 245)",
+        "tonalRamp": [
+          "#000c1e",
+          "#00284e",
+          "#00487d",
+          "#226ba2",
+          "#498fc9",
+          "#6fb5f1",
+          "#a7d7ff",
+          "#d4f3ff"
+        ]
       }
     },
     "typographyMeta": {
@@ -390,6 +405,10 @@
       {
         "name": "campo-bajo",
         "value": "(max-height: 700px)"
+      },
+      {
+        "name": "panel-apilado",
+        "value": "640px"
       }
     ]
   },
@@ -465,6 +484,38 @@
       "description": "Píldora flotante de 68 px con cuatro pestañas; la activa se llena de verde de acción.",
       "html": "<nav class=\"ds-barra\"><a class=\"ds-pestana ds-activa\" href=\"#\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/><path d=\"M7 12h10\"/></svg><span>Marcar</span></a><a class=\"ds-pestana\" href=\"#\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/><path d=\"M7 12h10\"/></svg><span>Horas</span></a><a class=\"ds-pestana\" href=\"#\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/><path d=\"M7 12h10\"/></svg><span>Parte</span></a><a class=\"ds-pestana\" href=\"#\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/><path d=\"M7 12h10\"/></svg><span>Resumen</span></a></nav>",
       "css": ".ds-barra { font-family: 'Nunito Sans', 'Segoe UI', system-ui, sans-serif; height: 68px; display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px; background: var(--superficie, #fff); border: 1px solid var(--borde, #ddcfbc); border-radius: 999px; box-shadow: 0 1px 2px rgb(35 31 26 / 0.06), 0 4px 12px rgb(35 31 26 / 0.05); } .ds-pestana { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 999px; color: var(--texto-2, #50473e); font-size: 0.8125rem; font-weight: 800; text-decoration: none; transition: background-color 120ms ease-out; } .ds-pestana svg { width: 24px; height: 24px; } .ds-pestana:focus-visible { outline: 3px solid var(--accion, #1f5c34); outline-offset: 3px; } .ds-activa { background: var(--accion, #1f5c34); color: var(--texto-inverso, #fff); }"
+    },
+    {
+      "name": "Selector de filtro",
+      "kind": "input",
+      "refersTo": "control-select",
+      "description": "Filtro del panel: etiqueta encima y select con chevron de trazo Lucide.",
+      "html": "<label class=\"ds-control\">Desde<select><option>01/12/2026</option><option>02/12/2026</option></select></label>",
+      "css": ".ds-control { font-family: 'Nunito Sans', 'Segoe UI', system-ui, sans-serif; display: grid; gap: 4px; font-size: 0.8125rem; font-weight: 800; color: var(--texto-2, #50473e); } .ds-control select { appearance: none; height: 48px; min-width: 9rem; padding: 0 40px 0 12px; border: 1px solid var(--borde-campo, #8a7d6b); border-radius: 16px; background: var(--superficie, #fff) url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2350473E' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\") no-repeat right 12px center / 18px; color: var(--texto, #231f1a); font: inherit; font-size: 0.9375rem; font-weight: 700; cursor: pointer; } .ds-control select:focus-visible { outline: 3px solid var(--accion, #1f5c34); outline-offset: 3px; }"
+    },
+    {
+      "name": "Franja de cifras",
+      "kind": "card",
+      "refersTo": "franja-cifras",
+      "description": "Una fila de cifras clave con divisores de 1 px por box-shadow, no tarjetas.",
+      "html": "<dl class=\"ds-cifras\"><div class=\"ds-cifra\"><dt>Jabas</dt><dd>1,284</dd><small>+1.0 % frente al promedio</small></div><div class=\"ds-cifra\"><dt>Kilos</dt><dd>25,680 kg</dd></div><div class=\"ds-cifra\"><dt>Pago estimado</dt><dd>S/ 3,852.00</dd></div></dl>",
+      "css": ".ds-cifras { font-family: 'Nunito Sans', 'Segoe UI', system-ui, sans-serif; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--superficie, #fff); border: 1px solid var(--borde, #ddcfbc); border-radius: 22px; overflow: hidden; font-variant-numeric: tabular-nums; } .ds-cifra { padding: 16px 20px; box-shadow: -1px 0 0 var(--borde, #ddcfbc), 0 -1px 0 var(--borde, #ddcfbc); } .ds-cifra dt { color: var(--texto-2, #50473e); font-size: 0.8125rem; font-weight: 800; } .ds-cifra dd { margin: 4px 0 0; font-size: 1.375rem; font-weight: 800; line-height: 1.2; color: var(--texto, #231f1a); } .ds-cifra small { display: block; margin-top: 2px; color: var(--texto-2, #50473e); font-size: 0.8125rem; font-weight: 700; }"
+    },
+    {
+      "name": "Aviso",
+      "kind": "custom",
+      "refersTo": "aviso-alerta",
+      "description": "Aviso de texto en página (info, error, ok, alerta), siempre con ícono; nunca modal.",
+      "html": "<p class=\"ds-aviso ds-aviso-alerta\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m4.9 4.9 14.2 14.2\"/></svg><span>Lote 101: el parte difiere -5.8 % de lo escaneado.</span></p>",
+      "css": ".ds-aviso { font-family: 'Nunito Sans', 'Segoe UI', system-ui, sans-serif; display: flex; gap: 12px; align-items: flex-start; margin: 0; padding: 12px 16px; border: 1px solid currentColor; border-radius: 16px; font-size: 0.9375rem; font-weight: 700; } .ds-aviso svg { width: 20px; height: 20px; flex: none; margin-top: 1px; } .ds-aviso-alerta { background: var(--repetida-fondo, #faefcf); color: var(--repetida, #5c4300); }"
+    },
+    {
+      "name": "Gráfico de barras",
+      "kind": "custom",
+      "refersTo": "grafico-barra",
+      "description": "Una serie en azul de datos, punta de 4 px, etiqueta solo en el máximo y lo destacado (contorno carbón).",
+      "html": "<figure class=\"ds-barras\"><svg viewBox=\"0 0 240 120\" role=\"img\" aria-label=\"Jabas por hora\"><line x1=\"0\" x2=\"240\" y1=\"100\" y2=\"100\" stroke=\"#8a7d6b\"/><path class=\"ds-b\" d=\"M8,100 V64 Q8,60 12,60 H28 Q32,60 32,64 V100 Z\"/><path class=\"ds-b\" d=\"M48,100 V36 Q48,32 52,32 H68 Q72,32 72,36 V100 Z\"/><path class=\"ds-b\" d=\"M88,100 V20 Q88,16 92,16 H108 Q112,16 112,20 V100 Z\"/><path class=\"ds-b ds-dest\" d=\"M128,100 V48 Q128,44 132,44 H148 Q152,44 152,48 V100 Z\"/><path class=\"ds-b\" d=\"M168,100 V56 Q168,52 172,52 H188 Q192,52 192,56 V100 Z\"/><path class=\"ds-b\" d=\"M208,100 V76 Q208,72 212,72 H228 Q232,72 232,76 V100 Z\"/><text x=\"100\" y=\"11\" text-anchor=\"middle\">142</text><text x=\"140\" y=\"39\" text-anchor=\"middle\">98</text><text x=\"20\" y=\"116\" text-anchor=\"middle\" class=\"ds-eje\">7h</text><text x=\"140\" y=\"116\" text-anchor=\"middle\" class=\"ds-eje ds-eje-dest\">10h</text></svg></figure>",
+      "css": ".ds-barras { font-family: 'Nunito Sans', 'Segoe UI', system-ui, sans-serif; margin: 0; padding: 8px 20px 16px; background: var(--superficie, #fff); } .ds-barras svg { display: block; width: 100%; } .ds-b { fill: var(--dato, #1d679e); transition: opacity 120ms ease-out; } .ds-barras svg:hover .ds-b { opacity: 0.45; } .ds-barras svg .ds-b:hover { opacity: 1; } .ds-dest { stroke: var(--texto, #231f1a); stroke-width: 2; } .ds-barras text { font-size: 9px; font-weight: 800; fill: var(--texto, #231f1a); } .ds-eje { font-weight: 700; fill: var(--texto-2, #50473e); } .ds-eje-dest { fill: var(--texto, #231f1a); font-weight: 800; }"
     }
   ],
   "narrative": {
@@ -476,7 +527,8 @@
       "Estados con tono propio, siempre como tinte, con ícono y palabra (nunca solo color).",
       "Sans humanista redondeada de peso alto para la interfaz; mono para códigos; cifras tabulares en todo conteo.",
       "Contraste de texto AAA (7:1) en la interfaz de campo, medido.",
-      "Movimiento corto y físico: un paso de 120 ms con resorte; nada aparece por fundido."
+      "Movimiento corto y físico: un paso de 120 ms con resorte; nada aparece por fundido.",
+      "En el panel, datos densos en filas con divisores y gráficos de una sola serie en azul de datos; avisos y confirmaciones dentro de la página, sin modales."
     ],
     "rules": [
       {
@@ -487,6 +539,11 @@
       {
         "name": "La Regla del Tinte",
         "body": "Un estado siempre es tono oscuro sobre su propio fondo claro, más ícono y palabra. Nunca un fondo saturado con texto blanco, nunca solo color.",
+        "section": "colors"
+      },
+      {
+        "name": "La Regla de la Serie Única",
+        "body": "Un gráfico muestra una sola serie, en azul de datos y sin leyenda (el título la nombra). Lo destacado se marca con contorno carbón de 2 px y etiqueta propia, nunca con un segundo color ni con el verde de acción.",
         "section": "colors"
       },
       {
@@ -501,7 +558,7 @@
       },
       {
         "name": "La Regla de la Cifra Tabular",
-        "body": "Todo número que cambia o se compara usa cifras tabulares (activadas en el `body`). Los identificadores van en mono; los conteos, no.",
+        "body": "Todo número que cambia o se compara usa cifras tabulares (activadas en el `body`) y en las tablas se alinea a la derecha. Los identificadores van en mono; los conteos, no. Los porcentajes llevan siempre un decimal y signo cuando son variación («+1.0 %», «-5.8 %»), para que la columna quede alineada.",
         "section": "typography"
       },
       {
@@ -523,10 +580,16 @@
       "Do poner DNI, SKU, códigos y usuarios en JetBrains Mono, y los conteos en Nunito Sans con cifras tabulares.",
       "Do separar tarjetas con 12 px y usar el borde tibio de 1 px en lugar de sombra.",
       "Do confirmar cada lectura en el mismo lugar (la tarjeta de última lectura) y anunciarla a lectores de pantalla.",
-      "Do compactar el contenido de campo cuando el alto es de 700 px o menos, para que la última lectura se vea entera sobre el «Escanear» fijo."
+      "Do compactar el contenido de campo cuando el alto es de 700 px o menos, para que la última lectura se vea entera sobre el «Escanear» fijo.",
+      "Do mostrar los datos del panel en filas con divisores de 1 px (tablas, franja de cifras, listas compactas), no en una tarjeta por dato.",
+      "Do escribir los porcentajes siempre con un decimal.",
+      "Do confirmar las acciones destructivas en la misma fila, diciendo qué pasará.",
+      "Do acompañar todo gráfico con una tabla equivalente para lectores de pantalla."
     ],
     "donts": [
-      "Don't usar el verde de acción para estados, progreso o decoración.",
+      "Don't usar el verde de acción para estados, progreso, datos o decoración.",
+      "Don't usar un segundo color ni una leyenda para destacar dentro de un gráfico; se destaca con contorno carbón y etiqueta.",
+      "Don't usar modales para confirmar o avisar; el aviso y la confirmación viven en la página.",
       "Don't poner sombra en tarjetas ni en nada que no flote sobre contenido desplazable.",
       "Don't usar emojis, confeti, festejos ni mecánicas de juego.",
       "Don't interrumpir el escaneo con ventanas emergentes; los avisos viven en la tarjeta de lectura o en la franja de conexión.",

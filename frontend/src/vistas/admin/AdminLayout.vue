@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import { Ellipsis, LogOut, ScanLine } from 'lucide-vue-next'
 import PlMarca from '@/componentes/PlMarca.vue'
+import '@/estilos/panel.css'
 import { useSesion } from '@/stores/sesion'
 import { secciones } from './navegacion'
 
@@ -77,11 +78,12 @@ function salir() {
         v-for="s in principales"
         :key="s.nombre"
         :to="{ name: s.nombre }"
+        :aria-label="s.texto"
         class="pestana"
         active-class="pestana--activa"
       >
         <component :is="s.icono" aria-hidden="true" :stroke-width="2.25" />
-        <span>{{ s.texto }}</span>
+        <span>{{ s.corta }}</span>
       </RouterLink>
       <RouterLink
         :to="{ name: 'mas' }"

@@ -186,7 +186,7 @@ export function crearApp({
   })
 
   admin.route('/integracion', rutasIntegracion({ fuente, perfiles, bitacora, reloj }))
-  admin.route('/', rutasOperacion({ registro, reportes, destino, perfiles, bitacora }))
+  admin.route('/', rutasOperacion({ registro, reportes, destino, perfiles, bitacora, datos }))
 
   // Dispositivos de campo (también el administrador puede registrar).
   const campo = new Hono<{ Variables: VariablesSesion }>()

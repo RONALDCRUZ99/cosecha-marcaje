@@ -83,63 +83,58 @@ const router = createRouter({
       meta: { rol: 'admin' },
       children: [
         { path: '', redirect: { name: 'tablero' } },
-        ...(
-          [
-            [
-              'tablero',
-              'Tablero del día',
-              'Jabas y kilos por fundo y lote, avance frente a la meta y lotes por revisar.',
-              'Fase 7',
-            ],
-            [
-              'conciliacion',
-              'Conciliación',
-              'Parte diario del encargado frente a las jabas escaneadas, con la tolerancia configurada.',
-              'Fase 7',
-            ],
-            [
-              'preplanilla',
-              'Pre-planilla',
-              'Monto referencial por trabajador, resúmenes y envío del reporte al ERP.',
-              'Fase 7',
-            ],
-            [
-              'integracion',
-              'Integración',
-              'Mapeador visual de campos con la API de planilla y con el ERP.',
-              'Fase 8',
-            ],
-            [
-              'trabajadores',
-              'Trabajadores',
-              'Personal homologado desde la planilla, con filtros por estado y tipo de pago.',
-              'Fase 7',
-            ],
-            [
-              'configuracion',
-              'Configuración',
-              'Tarifas, meta, tolerancia y patrones de lectura de los escáneres.',
-              'Fase 7',
-            ],
-            [
-              'envios',
-              'Envíos al ERP',
-              'Historial de envíos con su acuse, rechazos por campo y reintentos.',
-              'Fase 7',
-            ],
-            [
-              'bitacora',
-              'Bitácora',
-              'Ingresos, lecturas, anulaciones, reportes y envíos, con usuario y dispositivo.',
-              'Fase 7',
-            ],
-          ] as const
-        ).map(([path, titulo, descripcion, fase]) => ({
-          path,
-          name: path,
+        {
+          path: 'tablero',
+          name: 'tablero',
+          component: () => import('@/vistas/admin/TableroView.vue'),
+          meta: { titulo: 'Tablero' },
+        },
+        {
+          path: 'conciliacion',
+          name: 'conciliacion',
+          component: () => import('@/vistas/admin/ConciliacionView.vue'),
+          meta: { titulo: 'Conciliación' },
+        },
+        {
+          path: 'preplanilla',
+          name: 'preplanilla',
+          component: () => import('@/vistas/admin/PreplanillaView.vue'),
+          meta: { titulo: 'Pre-planilla' },
+        },
+        {
+          path: 'integracion',
+          name: 'integracion',
           component: () => import('@/vistas/admin/AdminPendienteView.vue'),
-          meta: pendiente(titulo, descripcion, fase),
-        })),
+          meta: pendiente(
+            'Integración',
+            'Mapeador visual de campos con la API de planilla y con el ERP.',
+            'Fase 8',
+          ),
+        },
+        {
+          path: 'trabajadores',
+          name: 'trabajadores',
+          component: () => import('@/vistas/admin/TrabajadoresView.vue'),
+          meta: { titulo: 'Trabajadores' },
+        },
+        {
+          path: 'configuracion',
+          name: 'configuracion',
+          component: () => import('@/vistas/admin/ConfiguracionView.vue'),
+          meta: { titulo: 'Configuración' },
+        },
+        {
+          path: 'envios',
+          name: 'envios',
+          component: () => import('@/vistas/admin/EnviosView.vue'),
+          meta: { titulo: 'Envíos al ERP' },
+        },
+        {
+          path: 'bitacora',
+          name: 'bitacora',
+          component: () => import('@/vistas/admin/BitacoraView.vue'),
+          meta: { titulo: 'Bitácora' },
+        },
         {
           path: 'mas',
           name: 'mas',

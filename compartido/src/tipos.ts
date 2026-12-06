@@ -153,6 +153,7 @@ export type TipoEvento =
   | 'reporte-creado'
   | 'reporte-anulado'
   | 'envio-erp'
+  | 'configuracion-actualizada'
   | 'lectura-trabajador'
   | 'lectura-jaba'
   | 'lectura-repetida'

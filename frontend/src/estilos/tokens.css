@@ -41,6 +41,10 @@
   --cola: #4a4239;
   --cola-fondo: #e8dccb;
 
+  /* Datos (gráficos de una serie): azul pizarra, validado con el skill dataviz
+     (croma ≥0.1, banda de luminosidad, ≥3:1 sobre blanco). Nunca el verde de acción. */
+  --dato: #1d679e;
+
   /* Tipografía */
   --fuente: 'Nunito Sans', 'Segoe UI', system-ui, sans-serif;
   --fuente-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', monospace;

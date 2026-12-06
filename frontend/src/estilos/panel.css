@@ -1,0 +1,393 @@
+/*
+ * Piezas compartidas del panel de administración (web, denso pero ordenado). Se importa desde
+ * AdminLayout. Tablas con divisores de 1 px y cifras tabulares; nada de una tarjeta por dato.
+ */
+
+.pagina {
+  display: grid;
+  gap: var(--e-5);
+  max-width: 72rem;
+}
+
+.pagina-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--e-3) var(--e-6);
+}
+
+.pagina-cabecera h1 {
+  font-size: var(--t-xl);
+  font-weight: 800;
+}
+
+.pagina-cabecera p {
+  margin-top: 4px;
+  color: var(--texto-2);
+  font-size: var(--t-s);
+}
+
+/* Fila de filtros y acciones sobre lo que acotan */
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--e-3);
+}
+
+.control {
+  display: grid;
+  gap: 4px;
+  font-size: var(--t-xs);
+  font-weight: 800;
+  color: var(--texto-2);
+}
+
+.control select,
+.control input {
+  height: var(--toque-min);
+  min-width: 9rem;
+  padding: 0 var(--e-3);
+  border: 1px solid var(--borde-campo);
+  border-radius: var(--radio-m);
+  background: var(--superficie);
+  color: var(--texto);
+  font-size: var(--t-s);
+  font-weight: 700;
+}
+
+/* Flecha del selector dibujada con el mismo trazo de Lucide (chevron-down), no la del navegador */
+.control select {
+  appearance: none;
+  padding-right: 2.5rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2350473E' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 18px;
+  cursor: pointer;
+}
+
+.control input[aria-invalid='true'] {
+  border-color: var(--rechazo);
+}
+
+.control-error {
+  color: var(--rechazo);
+  font-weight: 700;
+}
+
+/* Bloque blanco que agrupa una tabla o un gráfico */
+.bloque {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-l);
+  overflow: hidden;
+}
+
+.bloque-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--e-2) var(--e-4);
+  padding: var(--e-4) var(--e-5) var(--e-3);
+}
+
+.bloque-cabecera h2 {
+  font-size: var(--t-m);
+  font-weight: 800;
+}
+
+.bloque-cabecera p {
+  color: var(--texto-2);
+  font-size: var(--t-xs);
+  font-weight: 700;
+}
+
+/* Franja de cifras: una fila con divisores, no tarjetas */
+.cifras {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-l);
+  overflow: hidden;
+}
+
+.cifra {
+  padding: var(--e-4) var(--e-5);
+  /* Divisores a la izquierda y arriba; el contenedor recorta los del borde exterior, así la
+     grilla se ve bien en cualquier cantidad de columnas. */
+  box-shadow:
+    -1px 0 0 var(--borde),
+    0 -1px 0 var(--borde);
+}
+
+.cifra dt {
+  color: var(--texto-2);
+  font-size: var(--t-xs);
+  font-weight: 800;
+}
+
+.cifra dd {
+  margin: 4px 0 0;
+  font-size: var(--t-l);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.cifra small {
+  display: block;
+  margin-top: 2px;
+  color: var(--texto-2);
+  font-size: var(--t-xs);
+  font-weight: 700;
+}
+
+/* Tablas */
+.tabla-contenedor {
+  overflow-x: auto;
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--t-s);
+}
+
+.tabla th {
+  padding: var(--e-2) var(--e-4);
+  border-bottom: 1px solid var(--borde);
+  color: var(--texto-2);
+  font-size: var(--t-xs);
+  font-weight: 800;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.tabla td {
+  padding: var(--e-3) var(--e-4);
+  border-bottom: 1px solid var(--borde);
+  vertical-align: middle;
+}
+
+.tabla tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.tabla tbody tr:hover td {
+  background: var(--fondo);
+}
+
+.tabla .num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.tabla tfoot td {
+  border-top: 1px solid var(--borde-campo);
+  border-bottom: 0;
+  font-weight: 800;
+}
+
+.tabla .principal {
+  font-weight: 800;
+}
+
+.tabla .secundario {
+  display: block;
+  color: var(--texto-2);
+  font-size: var(--t-xs);
+  font-weight: 600;
+}
+
+.vacio-tabla {
+  padding: var(--e-8) var(--e-5);
+  color: var(--texto-2);
+  text-align: center;
+  font-weight: 700;
+}
+
+/* Aviso de texto (no modal) */
+.aviso {
+  display: flex;
+  gap: var(--e-3);
+  align-items: flex-start;
+  padding: var(--e-3) var(--e-4);
+  border: 1px solid currentColor;
+  border-radius: var(--radio-m);
+  font-size: var(--t-s);
+  font-weight: 700;
+}
+
+.aviso svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  margin-top: 1px;
+}
+
+.aviso--info {
+  background: var(--cola-fondo);
+  color: var(--cola);
+}
+
+.aviso--error {
+  background: var(--rechazo-fondo);
+  color: var(--rechazo);
+}
+
+.aviso--ok {
+  background: var(--ok-fondo);
+  color: var(--ok);
+}
+
+.aviso--alerta {
+  background: var(--repetida-fondo);
+  color: var(--repetida);
+}
+
+.cargando {
+  padding: var(--e-8);
+  color: var(--texto-2);
+  text-align: center;
+  font-weight: 700;
+}
+
+/*
+ * Tablas en celular: cada fila se apila (dato principal arriba, el resto en dos columnas con
+ * su etiqueta). Siguen siendo filas con divisor, no tarjetas; nada queda cortado a la derecha.
+ */
+@media (max-width: 640px) {
+  .tabla--apilable thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .tabla--apilable,
+  .tabla--apilable tbody,
+  .tabla--apilable tfoot {
+    display: block;
+  }
+
+  .tabla--apilable tr {
+    display: grid;
+    /* minmax(0, …): un texto largo no ensancha su columna ni empuja la otra fuera */
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--e-2) var(--e-4);
+    padding: var(--e-3) var(--e-4);
+    border-bottom: 1px solid var(--borde);
+  }
+
+  .tabla--apilable tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .tabla--apilable tbody tr:hover td {
+    background: none;
+  }
+
+  .tabla--apilable td,
+  .tabla--apilable tfoot td {
+    display: block;
+    padding: 0;
+    border: 0;
+    text-align: left;
+  }
+
+  .tabla--apilable .num {
+    text-align: left;
+  }
+
+  .tabla--apilable td.cabeza {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+
+  .tabla--apilable td[data-etiqueta]:not([data-etiqueta=''])::before {
+    content: attr(data-etiqueta);
+    display: block;
+    color: var(--texto-2);
+    font-size: var(--t-xs);
+    font-weight: 800;
+  }
+
+  .tabla--apilable td[data-etiqueta='']:empty {
+    display: none;
+  }
+
+  .tabla--apilable tfoot tr {
+    border-top: 1px solid var(--borde-campo);
+    border-bottom: 0;
+  }
+}
+
+/* Cifras impares (3): una sola fila, son números cortos */
+.cifras--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/*
+ * Listas largas en celular (trabajadores, pre-planilla, bitácora): en vez de la tabla apilada
+ * con 4–6 etiquetas por fila, una fila compacta de tres líneas. Se muestra una u otra.
+ */
+.solo-celular {
+  display: none;
+}
+
+.lista-compacta {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lista-compacta li {
+  display: grid;
+  gap: 2px;
+  padding: var(--e-3) var(--e-4);
+  border-bottom: 1px solid var(--borde);
+}
+
+.lista-compacta li:last-child {
+  border-bottom: 0;
+}
+
+.lista-compacta .linea {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--e-3);
+}
+
+.lista-compacta .linea > :first-child {
+  min-width: 0;
+}
+
+.lista-compacta .titulo {
+  font-weight: 800;
+}
+
+.lista-compacta .cifra-fila {
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.lista-compacta .detalle {
+  color: var(--texto-2);
+  font-size: var(--t-xs);
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .solo-celular {
+    display: block;
+  }
+
+  .solo-escritorio {
+    display: none;
+  }
+}

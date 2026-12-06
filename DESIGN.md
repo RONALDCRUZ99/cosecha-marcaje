@@ -23,6 +23,7 @@ colors:
   rechazo-fondo: "#f6dfd8"
   cola: "#4a4239"
   cola-fondo: "#e8dccb"
+  dato: "#1d679e"
 typography:
   conteo:
     fontFamily: "Nunito Sans, Segoe UI, system-ui, sans-serif"
@@ -69,6 +70,7 @@ typography:
     letterSpacing: "0"
     fontFeature: "tnum"
 rounded:
+  s: "10px"
   m: "16px"
   l: "22px"
   pildora: "999px"
@@ -161,6 +163,50 @@ components:
   pestana-activa:
     backgroundColor: "{colors.accion}"
     textColor: "{colors.texto-inverso}"
+  control-select:
+    backgroundColor: "{colors.superficie}"
+    textColor: "{colors.texto}"
+    rounded: "{rounded.m}"
+    padding: "0 40px 0 12px"
+    height: "48px"
+  bloque:
+    backgroundColor: "{colors.superficie}"
+    textColor: "{colors.texto}"
+    rounded: "{rounded.l}"
+  franja-cifras:
+    backgroundColor: "{colors.superficie}"
+    textColor: "{colors.texto}"
+    rounded: "{rounded.l}"
+    padding: "16px 20px"
+  aviso-info:
+    backgroundColor: "{colors.cola-fondo}"
+    textColor: "{colors.cola}"
+    rounded: "{rounded.m}"
+    padding: "12px 16px"
+  aviso-error:
+    backgroundColor: "{colors.rechazo-fondo}"
+    textColor: "{colors.rechazo}"
+    rounded: "{rounded.m}"
+    padding: "12px 16px"
+  aviso-ok:
+    backgroundColor: "{colors.ok-fondo}"
+    textColor: "{colors.ok}"
+    rounded: "{rounded.m}"
+    padding: "12px 16px"
+  aviso-alerta:
+    backgroundColor: "{colors.repetida-fondo}"
+    textColor: "{colors.repetida}"
+    rounded: "{rounded.m}"
+    padding: "12px 16px"
+  grafico-barra:
+    backgroundColor: "{colors.dato}"
+    rounded: "4px"
+  tooltip-grafico:
+    backgroundColor: "{colors.texto}"
+    textColor: "{colors.texto-inverso}"
+    typography: "{typography.label}"
+    rounded: "{rounded.s}"
+    padding: "8px 12px"
 ---
 
 # Design System: PickLog
@@ -182,6 +228,7 @@ Rechaza dos cosas confirmadas por el autor: el ERP gris de formularios y el tabl
 - Sans humanista redondeada de peso alto para la interfaz; mono para códigos; cifras tabulares en todo conteo.
 - Contraste de texto AAA (7:1) en la interfaz de campo, medido.
 - Movimiento corto y físico: un paso de 120 ms con resorte; nada aparece por fundido.
+- En el panel, datos densos en filas con divisores y gráficos de una sola serie en azul de datos; avisos y confirmaciones dentro de la página, sin modales.
 
 ## Colors
 
@@ -199,7 +246,10 @@ Neutros cálidos de arcilla y carbón, un verde profundo para la acción y cuatr
 - **Registrada** (ok sobre ok-fondo, 8.47:1): verde oliva, distinto del verde de acción. Lectura que sumó o trabajador listo.
 - **Repetida** (repetida sobre repetida-fondo, 8.11:1): ámbar oscuro. La jaba ya estaba contada; no suma.
 - **Rechazada** (rechazo sobre rechazo-fondo, 7.78:1): terracota. Lectura inválida con su motivo; también errores de formulario y borde de campo inválido.
-- **En el equipo** (cola sobre cola-fondo, 7.29:1): pardo neutro. Lecturas guardadas que esperan señal; también la franja de conexión.
+- **En el equipo** (cola sobre cola-fondo, 7.29:1): pardo neutro. Lecturas guardadas que esperan señal; también la franja de conexión y el aviso informativo del panel.
+
+### Datos
+- **Azul pizarra de datos** (dato, 6.02:1 sobre blanco): el único color de los gráficos de una serie del panel. Está validado con el método de dataviz (croma ≥ 0.1, dentro de la banda de luminosidad, ≥ 3:1 sobre blanco). No es un estado ni una acción.
 
 ### Neutral
 - **Arcilla clara** (fondo): fondo de toda pantalla, también `theme-color` y fondo de la pantalla de arranque.
@@ -215,6 +265,8 @@ Neutros cálidos de arcilla y carbón, un verde profundo para la acción y cuatr
 **La Regla de Una Sola Voz.** El verde de acción solo pinta lo que se toca: el botón principal y la pestaña activa. Una barra de progreso, un conteo o un estado "registrada" nunca usan `accion`; el avance usa carbón medio y lo registrado usa su oliva propio.
 
 **La Regla del Tinte.** Un estado siempre es tono oscuro sobre su propio fondo claro, más ícono y palabra. Nunca un fondo saturado con texto blanco, nunca solo color.
+
+**La Regla de la Serie Única.** Un gráfico muestra una sola serie, en azul de datos y sin leyenda (el título la nombra). Lo destacado se marca con contorno carbón de 2 px y etiqueta propia, nunca con un segundo color ni con el verde de acción.
 
 **La Regla del 7:1.** Todo texto de la interfaz de campo mide al menos 7:1 contra su fondo; los límites de inputs, al menos 3:1. Un color nuevo entra con su contraste medido, no estimado.
 
@@ -239,7 +291,7 @@ Neutros cálidos de arcilla y carbón, un verde profundo para la acción y cuatr
 ### Named Rules
 **La Regla del Peso Alto.** Lo que se lee de pie va en 700 u 800. El 400 queda para texto corrido de apoyo.
 
-**La Regla de la Cifra Tabular.** Todo número que cambia o se compara usa cifras tabulares (activadas en el `body`). Los identificadores van en mono; los conteos, no.
+**La Regla de la Cifra Tabular.** Todo número que cambia o se compara usa cifras tabulares (activadas en el `body`) y en las tablas se alinea a la derecha. Los identificadores van en mono; los conteos, no. Los porcentajes llevan siempre un decimal y signo cuando son variación («+1.0 %», «-5.8 %»), para que la columna quede alineada.
 
 ## Layout
 
@@ -248,6 +300,8 @@ Columna única centrada: 34 rem como máximo en campo, 26 rem en ingreso, con 16
 En campo, el botón «Escanear» queda fijo (sticky) justo encima de la barra inferior, sobre un relleno de arcilla, para estar siempre al alcance del pulgar. La barra inferior es una píldora flotante de 68 px, a 12 px de los bordes y respetando el área segura; el contenido reserva 96 px abajo para no quedar tapado.
 
 El panel de administración cambia de forma a 960 px: debajo, cabecera con logotipo y barra inferior de cinco pestañas (cuatro principales y «Más»); desde 960 px, riel lateral fijo de 288 px sobre arcilla hundida y contenido con 32 px de margen. El ingreso centra la columna verticalmente desde 900 px.
+
+Las páginas del panel son una pila de hasta 72 rem con 20 px entre piezas. Arriba va la cabecera: título de 28 px a la izquierda y acciones a la derecha, que bajan de línea si no caben. Debajo, la fila de filtros, siempre encima de lo que acota. Después vienen los bloques blancos con su tabla o gráfico. El panel es denso pero ordenado: los datos van en filas con divisores, no en una tarjeta por dato. Bajo 640 px, las tablas apilables convierten cada fila en un bloque de dos columnas con etiqueta, y las listas largas cambian a una lista compacta de tres líneas. Nada queda cortado a la derecha.
 
 En pantallas bajas (alto de 700 px o menos, como 360×640), la interfaz de campo se compacta para que la tarjeta de última lectura entre completa sobre el «Escanear» fijo. La separación entre tarjetas baja a 8 px y los rellenos de tarjeta a 12×16 px. El lugar baja a 17 px y la franja de conexión a 13 px. El conteo baja a 52 px y la palabra de la lectura a 20 px. La línea guía del trabajador se oculta. Los controles táctiles y los botones conservan su tamaño.
 
@@ -265,7 +319,7 @@ Plano por defecto. La profundidad se da con tonos (arcilla, arcilla hundida, bla
 
 ## Shapes
 
-Esquinas suaves y generosas. Las tarjetas y contenedores grandes usan 22 px; los campos de texto, tarjetas de acceso, ítems del riel y pozos de ícono en campo usan 16 px; todo lo que es control o etiqueta (botones, chips, franja de conexión, barra inferior, pestañas, barra de avance) es píldora. Los bordes son de 1 px: tibio en tarjetas, más oscuro en inputs. La tarjeta de última lectura toma como borde el color de su estado.
+Esquinas suaves y generosas. Las tarjetas, los bloques y la franja de cifras usan 22 px; los avisos y los selectores, 16 px; el tooltip del gráfico, 10 px; la punta de las barras, 4 px solo arriba; los campos de texto, tarjetas de acceso, ítems del riel y pozos de ícono en campo usan 16 px; todo lo que es control o etiqueta (botones, chips, franja de conexión, barra inferior, pestañas, barra de avance) es píldora. Los bordes son de 1 px: tibio en tarjetas, más oscuro en inputs. La tarjeta de última lectura toma como borde el color de su estado.
 
 ## Components
 
@@ -297,7 +351,7 @@ Tocables, llenos y redondos; la presión se siente.
 - **Error:** borde terracota y mensaje terracota de 15 px a 700 debajo, anunciado como alerta. Los códigos se escriben en mono y mayúsculas.
 
 ### Navigation
-- **Barra inferior (campo y panel en móvil):** píldora blanca flotante de 68 px con borde tibio y la sombra flotante; pestañas con ícono de 24 px sobre etiqueta de 13 px a 800 en carbón medio. El panel en móvil, con cinco pestañas, usa ícono de 22 px y etiqueta de 12 px; ese es el piso de tamaño de texto del sistema. La activa se llena de verde de acción con texto blanco.
+- **Barra inferior (campo y panel en móvil):** píldora blanca flotante de 68 px con borde tibio y la sombra flotante; pestañas con ícono de 24 px sobre etiqueta de 13 px a 800 en carbón medio. El panel en móvil tiene cinco pestañas: Tablero · Cuadre · Planilla · Envíos · Más. Usa ícono de 22 px y etiqueta corta de 12 px, que es el piso de tamaño de texto del sistema. Cada pestaña lleva el nombre completo de la sección en `aria-label`. Las secciones restantes viven en «Más», como lista en tarjeta. La activa se llena de verde de acción con texto blanco.
 - **Riel lateral (panel desde 960 px):** arcilla hundida con borde derecho tibio; ítems de 44 px, radio 16 px, texto 15 px a 700 en carbón cálido (12.1:1 sobre arcilla hundida); en hover, fondo arcilla clara. El activo es una placa blanca con anillo de 1 px tibio y texto en verde de acción. Pie con acceso a la interfaz de campo y tarjeta de usuario.
 
 ### Tarjeta de lectura (firma)
@@ -308,6 +362,30 @@ Iniciales en un pozo de 48 px, nombre, DNI en mono y tipo de pago; debajo, el co
 
 ### Franja de conexión
 Píldora en tono «en el equipo» con ícono de nube (o nube tachada sin señal) y la cantidad de lecturas por enviar en negrita. Es un estado, nunca una alerta emergente.
+
+### Filtros y selectores (panel)
+Cada control tiene su etiqueta encima, en 13 px a 800 y carbón medio. El campo mide 48 px, es blanco con borde de campo y radio de 16 px, con texto de 15 px a 700. El `select` dibuja su flecha con el mismo chevron de trazo Lucide (2.25) en carbón medio, nunca la del navegador. Los filtros se ordenan en una fila que baja de línea, alineada abajo.
+
+### Bloque (panel)
+Contenedor blanco de 22 px de radio con borde tibio, que recorta su contenido. Tiene una cabecera con título de 17 px a 800 y, alineada a la línea base, una nota de 13 px en carbón medio. Agrupa una tabla, una lista o un gráfico.
+
+### Franja de cifras (panel)
+Una sola fila blanca de cifras clave, no tarjetas sueltas. Cada cifra lleva su nombre (13 px a 800, carbón medio), el valor (22 px a 800) y una nota opcional. Las celdas se separan con divisores de 1 px dibujados con box-shadow, que el contenedor recorta en el borde, así la grilla funciona con cualquier cantidad de columnas. Con tres cifras, las tres van siempre en una fila.
+
+### Tablas (panel)
+Texto de 15 px y encabezados de 13 px a 800 en carbón medio. Las filas se separan con divisores de 1 px en borde tibio y el hover toma el fondo arcilla. Las cifras se alinean a la derecha con números tabulares. El total va en el pie, con línea superior de borde de campo y peso 800. Bajo 640 px, una tabla apilable oculta su encabezado: el dato principal ocupa todo el ancho arriba y el resto se reparte en dos columnas iguales (`minmax(0, 1fr)`), cada una con su etiqueta encima.
+
+### Lista compacta (panel en celular)
+Reemplaza a la tabla en listas largas (trabajadores, pre-planilla, bitácora) bajo 640 px. Cada fila tiene tres líneas: título a 800 con su cifra a la derecha y detalle de 13 px en carbón medio, separadas por divisores de 1 px. Se muestra la tabla o la lista, nunca las dos.
+
+### Avisos (panel)
+Avisos de texto dentro de la página, nunca modales. Llevan siempre ícono de 20 px y texto de 15 px a 700, sobre el tinte del estado correspondiente con borde de 1 px del mismo tono y radio de 16 px. Hay cuatro variantes: info (pardo), error (terracota), ok (oliva) y alerta (ámbar).
+
+### Gráfico de barras (firma del panel)
+Muestra una sola serie en azul de datos, sin leyenda. Las barras son finas, ancladas a una línea base de 1 px en borde de campo, con punta redondeada de 4 px solo arriba y al menos 2 px de aire entre ellas. La geometría se calcula con el ancho real en píxeles para que la punta quede redonda en cualquier ancho. Solo el máximo y lo destacado llevan el valor encima; lo destacado suma contorno carbón de 2 px y su etiqueta de eje en carbón a 800. Al pasar el cursor o con foco de teclado, las demás barras bajan al 45 % de opacidad y aparece un tooltip carbón (radio 10 px) con el valor y el detalle. Debajo hay una tabla equivalente, oculta a la vista, para lectores de pantalla.
+
+### Confirmación en la fila
+Una acción destructiva (anular un envío) se confirma en la misma fila, sin modal. Muestra una pregunta en terracota de 15 px a 700 que dice qué pasará, un botón secundario con el verbo («Sí, anular») y un botón de texto «Cancelar».
 
 ## Do's and Don'ts
 
@@ -320,9 +398,15 @@ Píldora en tono «en el equipo» con ícono de nube (o nube tachada sin señal)
 - **Do** separar tarjetas con 12 px y usar el borde tibio de 1 px en lugar de sombra.
 - **Do** confirmar cada lectura en el mismo lugar (la tarjeta de última lectura) y anunciarla a lectores de pantalla.
 - **Do** compactar el contenido de campo cuando el alto es de 700 px o menos, para que la última lectura se vea entera sobre el «Escanear» fijo.
+- **Do** mostrar los datos del panel en filas con divisores de 1 px (tablas, franja de cifras, listas compactas), no en una tarjeta por dato.
+- **Do** escribir los porcentajes siempre con un decimal.
+- **Do** confirmar las acciones destructivas en la misma fila, diciendo qué pasará.
+- **Do** acompañar todo gráfico con una tabla equivalente para lectores de pantalla.
 
 ### Don't:
-- **Don't** usar el verde de acción para estados, progreso o decoración.
+- **Don't** usar el verde de acción para estados, progreso, datos o decoración.
+- **Don't** usar un segundo color ni una leyenda para destacar dentro de un gráfico; se destaca con contorno carbón y etiqueta.
+- **Don't** usar modales para confirmar o avisar; el aviso y la confirmación viven en la página.
 - **Don't** poner sombra en tarjetas ni en nada que no flote sobre contenido desplazable.
 - **Don't** usar emojis, confeti, festejos ni mecánicas de juego.
 - **Don't** interrumpir el escaneo con ventanas emergentes; los avisos viven en la tarjeta de lectura o en la franja de conexión.

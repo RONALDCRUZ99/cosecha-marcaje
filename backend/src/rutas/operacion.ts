@@ -16,7 +16,10 @@ import {
 } from '../integracion/destinoErp'
 import type { RepositorioPerfiles } from '../integracion/perfiles'
 import type { Bitacora } from '../log/bitacora'
+import { validarConfiguracion } from '../datos/configuracion'
+import type { RepositorioDatos } from '../datos/repositorio'
 import type { LoteCampo, RegistroCampo } from '../registro/registro'
+import { calcularTablero } from '../reportes/tablero'
 import type { Reporte, Reportes } from '../reportes/reportes'
 
 type Variables = { Variables: VariablesSesion }
@@ -27,6 +30,7 @@ interface Dependencias {
   destino: DestinoErp
   perfiles: RepositorioPerfiles
   bitacora: Bitacora
+  datos: RepositorioDatos
 }
 
 /** Rutas para los dispositivos de campo (usuario de campo o administrador). */
@@ -43,7 +47,14 @@ export function rutasCampo({ registro }: Pick<Dependencias, 'registro'>) {
 }
 
 /** Rutas de administración de la operación. */
-export function rutasOperacion({ registro, reportes, destino, perfiles, bitacora }: Dependencias) {
+export function rutasOperacion({
+  registro,
+  reportes,
+  destino,
+  perfiles,
+  bitacora,
+  datos,
+}: Dependencias) {
   const r = new Hono<Variables>()
 
   const rango = (c: { req: { query: (k: string) => string | undefined } }) => ({
@@ -54,6 +65,51 @@ export function rutasOperacion({ registro, reportes, destino, perfiles, bitacora
   r.post('/jabas/:id/anular', async (c) => {
     const { motivo } = ((await c.req.json().catch(() => ({}))) ?? {}) as { motivo?: string }
     return c.json(await registro.anularComoAdmin(c.req.param('id'), motivo ?? '', c.var.usuario))
+  })
+
+  r.get('/tablero', async (c) => {
+    const fecha = c.req.query('fecha')
+    if (fecha !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(fecha)) {
+      throw new HTTPException(400, { message: 'fecha debe ser AAAA-MM-DD' })
+    }
+    const [catalogos, configuracion, trabajadores, jabas, horas, partes] = await Promise.all([
+      datos.catalogos(),
+      datos.configuracion(),
+      datos.trabajadores(),
+      datos.jabas(),
+      datos.horas(),
+      datos.partes(),
+    ])
+    if (!catalogos || !configuracion) {
+      throw new HTTPException(409, { message: 'Aún no hay datos cargados' })
+    }
+    return c.json(
+      calcularTablero(fecha, { configuracion, trabajadores, jabas, horas, partes }, catalogos),
+    )
+  })
+
+  r.get('/configuracion', async (c) => {
+    const configuracion = await datos.configuracion()
+    if (!configuracion) throw new HTTPException(409, { message: 'Aún no hay configuración' })
+    return c.json(configuracion)
+  })
+
+  r.put('/configuracion', async (c) => {
+    const resultado = validarConfiguracion(await c.req.json().catch(() => null))
+    if (!resultado.ok) {
+      return c.json({ error: 'La configuración tiene errores', errores: resultado.errores }, 422)
+    }
+    await datos.guardarConfiguracion(resultado.valor)
+    await bitacora.registrar({
+      tipo: 'configuracion-actualizada',
+      usuarioId: c.var.usuario.id,
+      dispositivo: 'web-admin',
+      detalle: {
+        metaJabasDia: resultado.valor.parametrosPago.metaJabasDia,
+        tolerancia: resultado.valor.toleranciaConciliacion,
+      },
+    })
+    return c.json(resultado.valor)
   })
 
   r.get('/conciliacion', async (c) => {

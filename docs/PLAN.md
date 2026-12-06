@@ -323,9 +323,17 @@ llega a la API ERP simulada en el formato del perfil, reintentando ante caídas 
 - [x] Revisión final de Impeccable (dos rondas de arreglos, veredicto «ship») y `DESIGN.md`.
 
 ### Fase 7 — Frontend admin
-- [ ] Tablero del día, configuración (tarifas, meta, tolerancia, patrones de lectura),
-      trabajadores, conciliación, pre-planilla con exportación CSV/Excel/PDF, envíos al ERP
-      y bitácora. Aviso visible de "cálculo referencial".
+- [x] Tablero del día: cifras (jabas, kg, trabajadores, monto referencial), jabas por hora y
+      por día (skill dataviz, color de datos validado), lotes con su conciliación, alertas.
+- [x] Conciliación por rango, con filtro «solo lo que no cuadra».
+- [x] Pre-planilla: por trabajador y resúmenes por fundo/lote/centro de costo; exportación
+      CSV, Excel y PDF (cargados bajo demanda); «Enviar a reporte».
+- [x] Envíos al ERP: reportes (enviar, reintentar, anular) e historial con acuse y errores.
+- [x] Trabajadores (búsqueda y filtros), Configuración (validada en el servidor, errores por
+      campo) y Bitácora.
+- [x] Backend: `GET /api/admin/tablero` y `GET/PUT /api/admin/configuracion`.
+- [x] Revisión final de Impeccable (recaptura a página completa en celular y una ronda de
+      arreglos: confirmación al anular, listas compactas, barra inferior, rótulos; veredicto «ship»).
 
 ### Fase 8 — Frontend admin: Integraciones (mapeador visual)
 - [ ] Lienzo estilo Power BI con Vue Flow: relaciones arrastrables, sugerencias, semáforo de
