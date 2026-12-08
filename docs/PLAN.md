@@ -148,8 +148,9 @@ Otras decisiones técnicas propuestas:
 - **Pinia** para el estado del frontend; lo pendiente de enviar se guarda en el dispositivo
   con **versión de esquema** (si cambia la versión, no se rompe).
 - **Vitest** para pruebas; ESLint + Prettier; `vue-tsc` para tipos.
-- QR en web: `html5-qrcode` (o `@zxing/browser`); en el APK: plugin nativo de escaneo de
-  Capacitor (ML Kit). Ambos detrás de una misma interfaz `lectorQR`.
+- Lectura en web: `BarcodeDetector` del navegador y, si no está, `@zxing/browser` (se carga
+  solo al abrir la cámara); en el APK: ML Kit. Todo detrás de la interfaz `lectorCodigos`
+  (ver «Lectura de códigos»).
 - Exportación: CSV propio (sin librería), Excel con SheetJS (`xlsx`), PDF con `jspdf` +
   `jspdf-autotable`. Cargar Excel/PDF con `import()` dinámico para no pesar en el arranque.
 - Montos en soles redondeados a 2 decimales **solo al mostrar/exportar**; los cálculos
@@ -163,34 +164,40 @@ Orden de trabajo acordado (2026-12-05): **backend → frontend web → APK**.
 
 ```
 compartido/src/          ← dominio en TS puro: tipos, dinero, pagos, marcaje, conciliación,
-                           pre-planilla. Sin dependencias. Lo usan backend y frontend
+                           pre-planilla, paquete. Sin dependencias. Lo usan backend y frontend
                            (alias `@compartido/*`).
+  mapeo/                 ← motor de mapeo: inferir esquema, JSON Schema, aplicar perfil,
+                           convertir tipos, validar (semáforo), sugerir, huella del esquema
 
 backend/src/             ← Node + TypeScript + Hono
   app.ts                 ← rutas y middlewares
   auth/                  ← los dos usuarios demo, login, token y rol
-  integracion/
-    mapeo/               ← motor de mapeo: inferir esquema, aplicar perfil, convertir tipos,
-                           validar, huella del esquema
-    fuentePlanilla/      ← consumir API de planilla → filtrar → mapear → catálogos/trabajadores
-    destinoERP/          ← paquete canónico → perfil → envío con id único, reintentos, cola
+  rutas/                 ← integración (perfiles, exploración, simulación) y operación
+                           (campo, tablero, configuración, reportes, envíos)
+  integracion/           ← clienteHttp (auth, paginación, reintentos), perfiles,
+                           fuentePlanilla (API de planilla → filtrar → mapear → guardar) y
+                           destinoErp (paquete canónico → perfil → envío idempotente)
   registro/              ← recepción de jabas/horas/partes desde los dispositivos, anulaciones
-  reportes/              ← conciliación y pre-planilla (usa compartido/)
+  reportes/              ← conciliación, pre-planilla, reportes y tablero (usa compartido/)
   log/                   ← bitácora de eventos y envíos
   almacen/               ← persistencia en archivos JSON (sin motor de BD)
   externos/              ← APIs EXTERNAS SIMULADAS, como si fueran de otra empresa:
-    planilla/            ←   trabajadores y catálogos con nombres de campo "ajenos",
-                             API key, paginación, latencia y errores
-    erp/                 ←   recepción de paquetes: acuse, rechazo por validación, caída
-  datos/                 ← generador de datos sintéticos con semilla fija
+    planilla.ts          ←   trabajadores y catálogos con nombres de campo "ajenos",
+                             API key, paginación, latencia, errores y «versión 2» de demo
+    erp.ts               ←   recepción de paquetes: acuse, rechazo por validación, caída
+  datos/                 ← generador de datos sintéticos con semilla fija, repositorio y
+                           validación de la configuración
 
 frontend/src/
-  lector/                ← `lectorCodigos`: cámara, teclado/HID, intent Android, manual
-  api/                   ← cliente HTTP del backend (+ cola offline en el dispositivo)
-  stores/                ← Pinia
-  vistas/admin/          ← web responsive
+  lector/                ← `lectorCodigos`: teclado/HID, cámara (BarcodeDetector/ZXing),
+                           evento de intent para el APK; aviso sonoro y por vibración
+  campo/                 ← jornada del dispositivo y cola offline (lógica pura, con pruebas)
+  api/                   ← cliente HTTP del backend
+  stores/                ← Pinia: sesión y jornada (se guarda en el equipo y sincroniza)
+  vistas/admin/          ← web responsive (+ integracion/: mapeador con Vue Flow)
   vistas/campo/          ← interfaz de tareo (luego APK)
-  componentes/  estilos/ ← sistema de diseño agroindustrial
+  componentes/  estilos/ ← sistema de diseño (ver DESIGN.md)
+  utilidades/ composables/ ← formatos, exportación, nombres; carga y rangos de fechas
 
 docs/                    ← plan y documentos para compartir
 ```
@@ -202,8 +209,8 @@ docs/                    ← plan y documentos para compartir
   con disco: Render, Railway, Fly). Se decide antes de publicar.
 
 ### Lectura de códigos: celulares, PDAs y escáneres de cualquier marca
-Una sola interfaz `lectorCodigos` con fuentes intercambiables, elegidas por dispositivo en
-Configuración. El motor de marcaje (`compartido/src/marcaje.ts`) no sabe de dónde viene la
+Una sola interfaz `lectorCodigos` con fuentes intercambiables, elegidas en cada equipo en
+«Lector de este equipo» (campo → Resumen). El motor de marcaje (`compartido/src/marcaje.ts`) no sabe de dónde viene la
 lectura.
 
 | Fuente | Dispositivos | Cómo |

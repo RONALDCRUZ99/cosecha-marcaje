@@ -78,16 +78,18 @@ Claves de demo: ver `.env.example`.
 ## Estructura
 - `src/auth/` usuarios demo (clave con scrypt), token JWT y control por rol.
 - `src/almacen/` colecciones JSON con escritura atómica.
-- `src/datos/` generador de datos sintéticos con semilla fija.
+- `src/datos/` generador de datos sintéticos con semilla fija, repositorio y validación de
+  la configuración de cosecha.
 - `src/log/` bitácora de eventos.
 - `src/externos/` APIs externas simuladas (planilla y ERP).
 - `src/integracion/` cliente HTTP configurable (autenticación, paginación, reintentos),
   perfiles de mapeo y fuente de planilla (sincronización con detección de cambios).
-- `src/rutas/` rutas de administración de la integración.
+- `src/rutas/` rutas de la integración (`integracion.ts`) y de la operación: campo, tablero,
+  configuración, reportes y envíos (`operacion.ts`).
 - El motor de mapeo vive en `../compartido/src/mapeo/` (lo usa también el frontend).
 - `src/registro/` recepción desde los dispositivos (validación completa en el servidor,
   idempotencia, anulaciones).
-- `src/reportes/` conciliación, pre-planilla y reportes (foto del período).
+- `src/reportes/` conciliación, pre-planilla, reportes (foto del período) y tablero del día.
 - `src/integracion/destinoErp.ts` envío al ERP: lee el contrato, detecta cambios, mapea con
   el perfil de salida y envía con clave de idempotencia estable y reintentos.
 

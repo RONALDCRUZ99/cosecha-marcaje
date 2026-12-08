@@ -41,10 +41,10 @@ npx vitest run src/__tests__/pago.spec.ts   # un solo archivo
 npx vitest run -t "redondea"               # una prueba por nombre
 ```
 - `frontend/`: `npm run dev` (usa el backend en :8787 por proxy), `npm run build`.
-  Solo en desarrollo: `?demo=campo` o `?demo=admin` inicia sesión con el usuario demo y
-  `?lugar=demo` elige el primer lugar de trabajo y `?pasos=N` avanza N lecturas del simulador
-  del marcaje (capturas y pruebas). `DEVTOOLS=0`
-  desactiva Vue DevTools.
+  Atajos solo de desarrollo (capturas y pruebas): `?demo=campo` o `?demo=admin` inicia
+  sesión con el usuario demo; en el marcaje, `?lugar=demo` elige el primer lugar de trabajo
+  y `?pasos=N` avanza N lecturas del simulador; en Integración, `?perfil=…&campo=…` abre un
+  perfil con un campo elegido. `DEVTOOLS=0` desactiva Vue DevTools.
 - `backend/`: `npm run dev` (servidor con recarga), `npm run build`.
 - **npm en esta máquina**: la red corta descargas (`ECONNRESET`). Si `npm install` falla o
   se cuelga, usar `npm install --prefer-offline --maxsockets=3 --fetch-retries=10
@@ -94,7 +94,9 @@ interfaz `lectorCodigos` con fuentes intercambiables, configurables por disposit
 3. **Intent de Android** (APK en PDAs con escáner integrado: DataWedge y equivalentes de
    otras marcas): acción y clave del extra **configurables**, no codificadas por marca.
 4. **Ingreso manual** como respaldo.
-El motor de lecturas (`compartido/src/marcaje.ts`) no sabe de dónde viene la lectura.
+El motor de lecturas (`compartido/src/marcaje.ts`) no sabe de dónde viene la lectura. La
+interfaz vive en `frontend/src/lector/`; la jornada y la cola offline del dispositivo, en
+`frontend/src/campo/jornada.ts` (lógica pura) y `stores/jornada.ts`.
 
 ## Integración (sin base de datos)
 El backend es un intermediario: **API de planilla → filtrar → procesar → API del ERP**.

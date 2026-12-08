@@ -395,7 +395,7 @@ Heredan el mundo del marcaje. Las piezas compartidas viven en `estilos/campo.css
 - **Aviso de cada lectura.** Cada resultado suena y vibra con su propio patrón, no solo con otro tono: sumó, trabajador, repetida y rechazada.
 - **Estado de envío.** `PlEstado`: «En el equipo» con tinte cola, «Enviado» con tinte ok y «Rechazado» con tinte rechazo. «Sin horas» es también un estado (cola, con reloj), nunca texto suelto.
 - **Interruptores (lector del equipo).** Pista de 52 × 32 px en `fondo-hundido` con anillo `borde-campo`. Encendidos, se llenan del verde de acción. Van en filas de 56 px con título y explicación.
-- **Hojas de impresión.** Fotochecks CR80 de 86 × 54 mm fijos y etiquetas de jaba de 42 mm con QR (corrección M) en lados A y B. Llevan borde de corte punteado y el rótulo «Demostración · datos sintéticos». Al imprimir se ocultan las herramientas.
+- **Hojas de impresión.** Fotochecks CR80 de 86 × 54 mm fijos y etiquetas de jaba de al menos 42 mm de ancho con un QR de 30 mm (corrección M), en lados A y B. Llevan borde de corte punteado y el rótulo «Demostración · datos sintéticos». Al imprimir se ocultan las herramientas.
 
 ### Mapeador de campos (firma de Integración)
 Vista de modelo al estilo Power BI, hecha con Vue Flow, sobre el fondo arcilla del bloque.
