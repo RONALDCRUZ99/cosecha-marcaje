@@ -138,6 +138,11 @@ export const OPENAPI = {
     '/api/auth/yo': { get: op('Usuario de la sesión') },
     '/api/catalogos': { get: op('Catálogos para el inicio de labor') },
     '/api/trabajadores': { get: op('Trabajadores homologados y filtrados') },
+    '/api/campo/configuracion': {
+      get: op('Patrones de lectura, meta del día y fecha del servidor para el dispositivo', {
+        rol: 'campo o admin',
+      }),
+    },
     '/api/campo/lotes': {
       post: op('Recibir un lote desde un dispositivo de campo', {
         rol: 'campo o admin',

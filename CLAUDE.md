@@ -42,7 +42,8 @@ npx vitest run -t "redondea"               # una prueba por nombre
 ```
 - `frontend/`: `npm run dev` (usa el backend en :8787 por proxy), `npm run build`.
   Solo en desarrollo: `?demo=campo` o `?demo=admin` inicia sesión con el usuario demo y
-  `?pasos=N` avanza N lecturas del guion del marcaje (capturas y pruebas). `DEVTOOLS=0`
+  `?lugar=demo` elige el primer lugar de trabajo y `?pasos=N` avanza N lecturas del simulador
+  del marcaje (capturas y pruebas). `DEVTOOLS=0`
   desactiva Vue DevTools.
 - `backend/`: `npm run dev` (servidor con recarga), `npm run build`.
 - **npm en esta máquina**: la red corta descargas (`ECONNRESET`). Si `npm install` falla o

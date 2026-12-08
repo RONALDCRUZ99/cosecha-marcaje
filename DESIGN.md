@@ -387,6 +387,16 @@ Muestra una sola serie en azul de datos, sin leyenda. Las barras son finas, ancl
 ### Confirmación en la fila
 Una acción destructiva (anular un envío) se confirma en la misma fila, sin modal. Muestra una pregunta en terracota de 15 px a 700 que dice qué pasará, un botón secundario con el verbo («Sí, anular») y un botón de texto «Cancelar».
 
+### Pantallas de campo (Fase 9)
+Heredan el mundo del marcaje. Las piezas compartidas viven en `estilos/campo.css`: cabecera de pantalla, tarjeta de 22 px, aviso con tinte e ícono, y control de 56 px con etiqueta visible encima.
+- **Franja de pasos (inicio de labor).** Cinco celdas sobre `fondo-hundido`, en etiquetas de 12 px y carbón también en los pasos inactivos (7:1 al sol). El paso actual es una placa blanca con anillo de 1 px. Se tocan para volver a un paso, y se responde una pregunta por pantalla con opciones de 56 px. Un paso con una sola opción se elige solo.
+- **Lector de cámara.** Visor 4:3 dentro de la misma pantalla, sin modal. El marco de apuntado es solo un contorno blanco, sin oscurecer la imagen. Los errores de permiso aparecen en el visor con tinte rechazo y la salida al escáner o al ingreso manual. Si el equipo no tiene cámara no se muestra el botón: manda el escáner del equipo.
+- **Deshacer.** Botón de texto que nombra la jaba («Deshacer J-600304», con el SKU en mono). Solo aparece si esa jaba es del trabajador en pantalla.
+- **Aviso de cada lectura.** Cada resultado suena y vibra con su propio patrón, no solo con otro tono: sumó, trabajador, repetida y rechazada.
+- **Estado de envío.** `PlEstado`: «En el equipo» con tinte cola, «Enviado» con tinte ok y «Rechazado» con tinte rechazo. «Sin horas» es también un estado (cola, con reloj), nunca texto suelto.
+- **Interruptores (lector del equipo).** Pista de 52 × 32 px en `fondo-hundido` con anillo `borde-campo`. Encendidos, se llenan del verde de acción. Van en filas de 56 px con título y explicación.
+- **Hojas de impresión.** Fotochecks CR80 de 86 × 54 mm fijos y etiquetas de jaba de 42 mm con QR (corrección M) en lados A y B. Llevan borde de corte punteado y el rótulo «Demostración · datos sintéticos». Al imprimir se ocultan las herramientas.
+
 ### Mapeador de campos (firma de Integración)
 Vista de modelo al estilo Power BI, hecha con Vue Flow, sobre el fondo arcilla del bloque.
 - **Nodo de esquema.** Tarjeta blanca de 300 px con borde `borde-campo` y radio 16 px. La cabecera va en `fondo-hundido` y es el asa para arrastrar el nodo. Hay una fila de 44 px por campo: el nombre en mono de 13 px y el tipo en palabras («fecha DD/MM/AAAA», «lista de texto»), con un conector de 12 px en el borde. Las listas de registros son una cabecera de grupo, con sus campos con sangría.

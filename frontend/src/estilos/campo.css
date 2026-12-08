@@ -1,0 +1,113 @@
+/*
+ * Piezas compartidas de las pantallas de campo (horas, parte, resumen, lector). El marcaje
+ * tiene las suyas. Mismo mundo: arcilla, tarjetas blancas sin sombra, un solo verde de acción.
+ */
+.pantalla {
+  display: grid;
+  gap: var(--e-4);
+}
+
+.pantalla-cabecera h1 {
+  font-size: var(--t-l);
+  font-weight: 800;
+}
+
+.pantalla-cabecera p {
+  margin-top: 2px;
+  color: var(--texto-2);
+  font-size: var(--t-s);
+  font-weight: 600;
+}
+
+.tarjeta-campo {
+  padding: var(--e-4) var(--e-5);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-l);
+  background: var(--superficie);
+}
+
+.tarjeta-campo h2 {
+  font-size: var(--t-m);
+  font-weight: 800;
+}
+
+.aviso-campo {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e-3);
+  padding: var(--e-3) var(--e-4);
+  border: 1px solid currentColor;
+  border-radius: var(--radio-m);
+  font-size: var(--t-s);
+  font-weight: 700;
+}
+
+.aviso-campo svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  margin-top: 1px;
+}
+
+.aviso-campo--error {
+  background: var(--rechazo-fondo);
+  color: var(--rechazo);
+}
+
+.aviso-campo--ok {
+  background: var(--ok-fondo);
+  color: var(--ok);
+}
+
+.aviso-campo--info {
+  background: var(--cola-fondo);
+  color: var(--cola);
+}
+
+/* Campo de formulario de campo: 56 px, etiqueta visible encima. */
+.campo-control {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  color: var(--texto-2);
+  font-size: var(--t-xs);
+  font-weight: 800;
+}
+
+.campo-control input {
+  width: 100%;
+  min-width: 0;
+  height: var(--toque);
+  padding: 0 var(--e-3);
+  border: 1px solid var(--borde-campo);
+  border-radius: var(--radio-m);
+  background: var(--superficie);
+  color: var(--texto);
+  font: inherit;
+  font-size: var(--t-m);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.campo-control input:focus-visible {
+  outline: 3px solid var(--accion);
+  outline-offset: 1px;
+}
+
+.campo-control input[aria-invalid='true'] {
+  border-color: var(--rechazo);
+}
+
+.nota-campo {
+  color: var(--texto-2);
+  font-size: var(--t-xs);
+  font-weight: 600;
+}
+
+.vacio-campo {
+  padding: var(--e-6) var(--e-4);
+  color: var(--texto-2);
+  font-size: var(--t-s);
+  font-weight: 700;
+  text-align: center;
+}

@@ -6,16 +6,8 @@ declare module 'vue-router' {
   interface RouteMeta {
     rol?: Rol
     titulo?: string
-    descripcion?: string
-    fase?: string
   }
 }
-
-const pendiente = (titulo: string, descripcion: string, fase: string) => ({
-  titulo,
-  descripcion,
-  fase,
-})
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -46,34 +38,34 @@ const router = createRouter({
           meta: { titulo: 'Marcar' },
         },
         {
+          path: 'inicio',
+          name: 'inicio',
+          component: () => import('@/vistas/campo/InicioLaborView.vue'),
+          meta: { titulo: 'Inicio de labor' },
+        },
+        {
           path: 'horas',
           name: 'horas',
-          component: () => import('@/vistas/campo/CampoPendienteView.vue'),
-          meta: pendiente(
-            'Horas',
-            'Ingreso y salida de cada trabajador de la cuadrilla, con el total del día calculado.',
-            'Fase 9',
-          ),
+          component: () => import('@/vistas/campo/HorasView.vue'),
+          meta: { titulo: 'Horas' },
         },
         {
           path: 'parte',
           name: 'parte',
-          component: () => import('@/vistas/campo/CampoPendienteView.vue'),
-          meta: pendiente(
-            'Parte diario',
-            'Personas y jabas estimadas por lote, para conciliar contra lo escaneado.',
-            'Fase 9',
-          ),
+          component: () => import('@/vistas/campo/ParteView.vue'),
+          meta: { titulo: 'Parte diario' },
         },
         {
           path: 'resumen',
           name: 'resumen',
-          component: () => import('@/vistas/campo/CampoPendienteView.vue'),
-          meta: pendiente(
-            'Resumen del día',
-            'Jabas por lote y por trabajador, lecturas en cola y lo que falta registrar.',
-            'Fase 9',
-          ),
+          component: () => import('@/vistas/campo/ResumenView.vue'),
+          meta: { titulo: 'Mi resumen del día' },
+        },
+        {
+          path: 'lector',
+          name: 'lector',
+          component: () => import('@/vistas/campo/LectorView.vue'),
+          meta: { titulo: 'Lector de este equipo' },
         },
       ],
     },
@@ -138,6 +130,13 @@ const router = createRouter({
           meta: { titulo: 'Más' },
         },
       ],
+    },
+    {
+      // Fotochecks y etiquetas de prueba: los usan campo y administración.
+      path: '/imprimir',
+      name: 'imprimir',
+      component: () => import('@/vistas/ImprimirView.vue'),
+      meta: { rol: 'campo', titulo: 'Fotochecks y etiquetas' },
     },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],

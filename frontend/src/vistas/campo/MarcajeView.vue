@@ -1,7 +1,14 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
-import { useRoute } from 'vue-router'
+/**
+ * Marcaje: todo en una sola ventana. Primero el fotocheck del trabajador, luego sus jabas;
+ * otro fotocheck cambia de trabajador. Las lecturas llegan de cualquier fuente de
+ * `lectorCodigos` (escáner del equipo, cámara, intent del APK, a mano o el simulador de la
+ * demostración) y se guardan primero en el equipo.
+ */
+import { computed, nextTick, onMounted, ref } from 'vue'
+import { RouterLink, useRoute } from 'vue-router'
 import {
+  Camera,
   Check,
   CircleSlash,
   Cloud,
@@ -9,30 +16,24 @@ import {
   Copy,
   IdCard,
   Keyboard,
+  MapPin,
+  RefreshCw,
   ScanLine,
+  Undo2,
 } from 'lucide-vue-next'
-import {
-  contarJabasDe,
-  estadoInicial,
-  procesarLectura,
-  type MotivoRechazo,
-  type ResultadoLectura,
-} from '@compartido/marcaje'
+import type { MotivoRechazo } from '@compartido/marcaje'
 import type { Trabajador } from '@compartido/tipos'
 import PlBoton from '@/componentes/PlBoton.vue'
 import PlEstado, { type TipoEstado } from '@/componentes/PlEstado.vue'
-import { api, ErrorApi } from '@/api/cliente'
-import { useSesion } from '@/stores/sesion'
-import {
-  configLecturaDemo,
-  contextoDemo,
-  guionDeLecturas,
-  iniciales,
-  META_DEMO,
-  nombreLegible,
-} from './demo'
+import { jabasDe } from '@/campo/jornada'
+import { avisar } from '@/lector/aviso'
+import { camaraDisponible } from '@/lector/camara'
+import { leerConfigLector, useLectorCodigos, type FuenteLectura } from '@/lector/lectorCodigos'
+import { useJornada, type LecturaReciente } from '@/stores/jornada'
+import { baseSkuDemo, guionDeLecturas, iniciales, nombreLegible } from './demo'
+import LectorCamara from './LectorCamara.vue'
 
-interface Lectura {
+interface Vista {
   id: number
   hora: string
   estado: TipoEstado
@@ -43,10 +44,10 @@ interface Lectura {
   detalle: string
 }
 
-const ICONOS = { ok: Check, repetida: Copy, rechazo: CircleSlash, cola: Cloud } as const
+const ICONOS = { ok: Check, repetida: Copy, rechazo: CircleSlash, cola: Undo2 } as const
 
 const MOTIVOS: Record<MotivoRechazo, string> = {
-  'sin-contexto': 'Elija lote y labor antes de escanear',
+  'sin-contexto': 'Elija dónde trabaja antes de escanear',
   'formato-desconocido': 'No es un fotocheck ni una etiqueta de jaba',
   'trabajador-no-encontrado': 'Ese fotocheck no está en la planilla',
   'trabajador-no-activo': 'Trabajador cesado o de vacaciones: no se puede marcar',
@@ -55,79 +56,104 @@ const MOTIVOS: Record<MotivoRechazo, string> = {
   'sku-de-otro-trabajador': 'Esta jaba ya es de otro trabajador',
 }
 
-const sesion = useSesion()
+const j = useJornada()
 // Puede no haber router (pruebas de componente): por eso el acceso opcional.
 const ruta = useRoute() as ReturnType<typeof useRoute> | undefined
-const enLinea = ref(typeof navigator === 'undefined' ? true : navigator.onLine)
-const actualizarConexion = () => (enLinea.value = navigator.onLine)
-const trabajadores = ref<Trabajador[]>([])
-const cargandoPlanilla = ref(true)
-const errorCarga = ref('')
-const estado = ref(estadoInicial(contextoDemo))
-const lecturas = ref<Lectura[]>([])
-const enCola = ref(0)
+const configLector = ref(leerConfigLector())
+const camara = ref(false)
 const anuncio = ref('')
-const guion = ref<string[]>([])
 const pasoGuion = ref(0)
-let secuencia = 0
 
 const manual = ref(false)
 const codigo = ref('')
 const errorCodigo = ref('')
 const campoCodigo = ref<HTMLInputElement | null>(null)
 
-const porIdentificador = computed(
-  () => new Map(trabajadores.value.map((t) => [t.identificador, t])),
-)
-const actual = computed(() => {
-  const id = estado.value.grupo?.trabajadorId
-  return id ? trabajadores.value.find((t) => t.id === id) : undefined
+const ctx = computed(() => j.contexto)
+const meta = computed(() => j.config?.metaJabasDia ?? 0)
+const actual = computed<Trabajador | undefined>(() => {
+  const id = j.jornada.marcaje.grupo?.trabajadorId
+  return id ? j.porId.get(id) : undefined
 })
-const jabas = computed(() => (actual.value ? contarJabasDe(estado.value, actual.value.id) : 0))
-const avance = computed(() => Math.min(jabas.value / META_DEMO, 1))
+const jabas = computed(() => (actual.value ? jabasDe(j.jornada, actual.value.id) : 0))
+const avance = computed(() => (meta.value ? Math.min(jabas.value / meta.value, 1) : 0))
 const metaTexto = computed(() => {
-  const faltan = META_DEMO - jabas.value
+  const faltan = meta.value - jabas.value
   return faltan > 0
-    ? `Faltan ${faltan} para la meta de ${META_DEMO}`
-    : `Meta de ${META_DEMO} alcanzada`
+    ? `Faltan ${faltan} para la meta de ${meta.value}`
+    : `Meta de ${meta.value} alcanzada`
 })
-const ultima = computed(() => lecturas.value[0])
+const listo = computed(() => !!j.config && j.trabajadores.length > 0)
+const guion = computed(() =>
+  guionDeLecturas(j.trabajadores, baseSkuDemo(j.dispositivo, j.jornada.fecha)),
+)
+const vistas = computed(() => j.lecturas.map(describir))
+const ultima = computed(() => vistas.value[0])
+/**
+ * La jaba que «Deshacer» quitaría: la última sumada, y solo si es del trabajador en curso
+ * (así nunca baja la cuenta de alguien que no está en pantalla). El botón la nombra.
+ */
+const deshacible = computed(() => {
+  const id = j.recientes.at(-1)
+  const jaba = id ? j.jornada.jabas.find((x) => x.id === id) : undefined
+  return jaba && !jaba.anulada && jaba.trabajadorId === actual.value?.id ? jaba : undefined
+})
+const conCamara = computed(() => configLector.value.camara && camaraDisponible())
+
+useLectorCodigos(
+  (texto, fuente) => leer(texto, fuente),
+  () => configLector.value,
+)
 
 onMounted(async () => {
-  window.addEventListener('online', actualizarConexion)
-  window.addEventListener('offline', actualizarConexion)
-  try {
-    trabajadores.value = await api<Trabajador[]>('/api/trabajadores', { token: sesion.token })
-    guion.value = guionDeLecturas(trabajadores.value)
-  } catch (e) {
-    errorCarga.value =
-      e instanceof ErrorApi ? e.message : 'No se pudo cargar la planilla de trabajadores.'
-  } finally {
-    cargandoPlanilla.value = false
-  }
+  j.revisarDia()
+  await j.refrescar()
+  // Solo en desarrollo: ?lugar=demo elige el primer fundo, lote y labor (capturas y pruebas).
+  if (import.meta.env.DEV && ruta?.query.lugar === 'demo' && !ctx.value) elegirLugarDemo()
   // Solo en desarrollo: ?pasos=N avanza N lecturas del guion (capturas y pruebas manuales).
   const pasos = Number(ruta?.query.pasos)
-  if (import.meta.env.DEV && Number.isInteger(pasos)) {
-    for (let i = 0; i < Math.min(pasos, 50); i++) escanear()
+  if (import.meta.env.DEV && Number.isInteger(pasos) && ctx.value) {
+    for (let i = 0; i < Math.min(pasos, 50); i++) simular()
   }
 })
 
-onBeforeUnmount(() => {
-  window.removeEventListener('online', actualizarConexion)
-  window.removeEventListener('offline', actualizarConexion)
-})
-
-function hora() {
-  // Espacio duro dentro de «p. m.» para que no se parta en dos líneas.
-  return new Date()
-    .toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' })
-    .replace(/\s(?=m\.)/, '\u00a0')
+function elegirLugarDemo() {
+  const cat = j.catalogos
+  const lote = cat?.lotes[0]
+  const fundo = cat?.fundos.find((f) => f.id === lote?.fundoId)
+  const cc = cat?.centrosCosto.find((c) => c.id === lote?.centroCostoIds[0])
+  const act = cat?.actividades.find((a) => a.habilitada)
+  const labor = cat?.labores.find((l) => l.actividadId === act?.id)
+  if (!lote || !fundo || !cc || !act || !labor) return
+  j.fijarContexto({
+    fundoId: fundo.id,
+    loteId: lote.id,
+    centroCostoId: cc.id,
+    actividadId: act.id,
+    laborId: labor.id,
+    nombres: {
+      fundo: fundo.nombre,
+      lote: lote.nombre,
+      centroCosto: cc.codigo,
+      actividad: act.nombre,
+      labor: labor.nombre,
+    },
+  })
 }
 
-function describir(r: ResultadoLectura): Omit<Lectura, 'id' | 'hora'> {
+function hora(fechaHora: string) {
+  // «08:42 a. m.» con espacio duro para que no se parta en dos líneas.
+  const [h = 0, m = 0] = fechaHora.slice(11, 16).split(':').map(Number)
+  const sufijo = h < 12 ? 'a. m.' : 'p. m.'
+  return `${String(h % 12 || 12).padStart(2, '0')}:${String(m).padStart(2, '0')} ${sufijo}`
+}
+
+function describir({ id, fechaHora, resultado: r }: LecturaReciente): Vista {
+  const base = { id, hora: hora(fechaHora) }
   switch (r.tipo) {
     case 'trabajador':
       return {
+        ...base,
         estado: 'ok',
         esTrabajador: true,
         palabra: 'Trabajador listo',
@@ -136,6 +162,7 @@ function describir(r: ResultadoLectura): Omit<Lectura, 'id' | 'hora'> {
       }
     case 'jaba':
       return {
+        ...base,
         estado: 'ok',
         esTrabajador: false,
         palabra: 'Sumó',
@@ -144,6 +171,7 @@ function describir(r: ResultadoLectura): Omit<Lectura, 'id' | 'hora'> {
       }
     case 'repetida':
       return {
+        ...base,
         estado: 'repetida',
         esTrabajador: false,
         palabra: 'Repetida',
@@ -152,40 +180,52 @@ function describir(r: ResultadoLectura): Omit<Lectura, 'id' | 'hora'> {
       }
     case 'rechazada':
       return {
+        ...base,
         estado: 'rechazo',
         esTrabajador: false,
         palabra: 'Rechazada',
         titulo: r.texto,
         detalle: MOTIVOS[r.motivo],
       }
+    case 'deshecha':
+      return {
+        ...base,
+        estado: 'cola',
+        esTrabajador: false,
+        palabra: 'Deshecha',
+        titulo: r.sku,
+        detalle: 'Se quitó la última jaba: ya no cuenta',
+      }
   }
 }
 
-function leer(texto: string) {
-  const { estado: nuevo, resultado } = procesarLectura(
-    estado.value,
-    { texto, fechaHora: new Date().toISOString().slice(0, 19), origen: 'qr' },
-    {
-      config: configLecturaDemo,
-      buscarTrabajador: (id) => porIdentificador.value.get(id),
-      nuevoId: () => `web-${Date.now()}-${++secuencia}`,
-    },
-  )
-  estado.value = nuevo
-  if (resultado.tipo === 'jaba') enCola.value++
-  const lectura: Lectura = { ...describir(resultado), id: ++secuencia, hora: hora() }
-  lecturas.value = [lectura, ...lecturas.value].slice(0, 8)
+function leer(texto: string, fuente: FuenteLectura) {
+  const resultado = j.leerCodigo(texto.trim().toUpperCase(), fuente)
+  if (!resultado) return
+  avisar(resultado.tipo === 'rechazada' ? 'rechazo' : resultado.tipo, configLector.value)
+  const v = ultima.value
   anuncio.value =
     resultado.tipo === 'jaba'
       ? `Jaba registrada. ${jabas.value} jabas.`
-      : `${lectura.titulo}. ${lectura.detalle}.`
+      : v
+        ? `${v.titulo}. ${v.detalle}.`
+        : ''
 }
 
 /** Demostración: entrega la siguiente lectura del guion, como lo haría el escáner. */
-function escanear() {
-  if (guion.value.length === 0) return
-  leer(guion.value[pasoGuion.value % guion.value.length]!)
+function simular() {
+  const lista = guion.value
+  if (lista.length === 0) return
+  leer(lista[pasoGuion.value % lista.length]!, 'simulador')
   pasoGuion.value++
+}
+
+function deshacer() {
+  const sku = j.deshacer()
+  if (sku) {
+    avisar('repetida', configLector.value)
+    anuncio.value = `Se quitó la jaba ${sku}.`
+  }
 }
 
 async function abrirManual() {
@@ -196,12 +236,12 @@ async function abrirManual() {
 }
 
 function enviarCodigo() {
-  const texto = codigo.value.trim().toUpperCase()
+  const texto = codigo.value.trim()
   if (!texto) {
     errorCodigo.value = 'Escriba el DNI del trabajador o el código de la jaba.'
     return
   }
-  leer(texto)
+  leer(texto, 'manual')
   codigo.value = ''
   errorCodigo.value = ''
   manual.value = false
@@ -214,139 +254,188 @@ function tipoPagoLegible(t: Trabajador) {
 
 <template>
   <div class="marcaje">
-    <header class="lugar">
-      <h1>{{ contextoDemo.fundo }} · {{ contextoDemo.lote }}</h1>
-      <p class="detalle-lugar">
-        <span class="mono">{{ contextoDemo.centroCosto }}</span> · {{ contextoDemo.labor }}
-      </p>
+    <header v-if="ctx" class="lugar">
+      <div>
+        <h1>{{ ctx.nombres.fundo }} · {{ ctx.nombres.lote }}</h1>
+        <p class="detalle-lugar">
+          <span class="mono">{{ ctx.nombres.centroCosto }}</span> · {{ ctx.nombres.labor }}
+        </p>
+      </div>
+      <RouterLink :to="{ name: 'inicio' }" class="cambiar">Cambiar</RouterLink>
     </header>
 
     <p class="conexion" role="status">
-      <component :is="enLinea ? Cloud : CloudOff" aria-hidden="true" :stroke-width="2.25" />
-      <span v-if="enLinea">
-        Con señal · <strong>{{ enCola }}</strong> {{ enCola === 1 ? 'lectura' : 'lecturas' }} por
-        enviar
+      <component
+        :is="j.sincronizando ? RefreshCw : j.enLinea ? Cloud : CloudOff"
+        aria-hidden="true"
+        :stroke-width="2.25"
+      />
+      <span v-if="j.sincronizando">Enviando al servidor…</span>
+      <span v-else-if="j.enLinea">
+        Con señal · <strong>{{ j.pendientes }}</strong>
+        {{ j.pendientes === 1 ? 'registro' : 'registros' }} por enviar
       </span>
       <span v-else>
-        Sin señal · <strong>{{ enCola }}</strong>
-        {{ enCola === 1 ? 'lectura guardada' : 'lecturas guardadas' }} en el equipo
+        Sin señal · <strong>{{ j.pendientes }}</strong>
+        {{ j.pendientes === 1 ? 'registro guardado' : 'registros guardados' }} en el equipo
       </span>
     </p>
 
-    <p v-if="errorCarga" class="tarjeta aviso-error" role="alert">{{ errorCarga }}</p>
+    <p v-if="j.errorDatos" class="tarjeta aviso-error" role="alert">{{ j.errorDatos }}</p>
 
-    <section v-if="actual" class="tarjeta trabajador" aria-labelledby="trabajador-nombre">
-      <div class="quien">
-        <span class="iniciales" aria-hidden="true">{{ iniciales(actual.nombre) }}</span>
+    <section v-if="!ctx" class="tarjeta espera" aria-labelledby="sin-lugar-titulo">
+      <span class="espera-icono" aria-hidden="true"><MapPin :stroke-width="2" /></span>
+      <h2 id="sin-lugar-titulo">Elija dónde trabaja hoy</h2>
+      <p class="sub">Fundo, lote, centro de costo y labor: quedan fijos para cada lectura.</p>
+      <RouterLink :to="{ name: 'inicio' }" class="boton-enlace">Elegir lugar de trabajo</RouterLink>
+    </section>
+
+    <template v-else>
+      <LectorCamara v-if="camara" @leer="(t) => leer(t, 'camara')" @cerrar="camara = false" />
+
+      <section v-if="actual" class="tarjeta trabajador" aria-labelledby="trabajador-nombre">
+        <div class="quien">
+          <span class="iniciales" aria-hidden="true">{{ iniciales(actual.nombre) }}</span>
+          <div>
+            <h2 id="trabajador-nombre">{{ nombreLegible(actual.nombre) }}</h2>
+            <p class="sub">
+              <span class="mono">DNI {{ actual.identificador }}</span> ·
+              {{ tipoPagoLegible(actual) }}
+            </p>
+          </div>
+        </div>
+        <p class="conteo">
+          <strong>{{ jabas }}</strong>
+          <span>{{ jabas === 1 ? 'jaba' : 'jabas' }} hoy</span>
+        </p>
+        <template v-if="meta">
+          <div
+            class="avance"
+            role="progressbar"
+            :aria-valuenow="jabas"
+            aria-valuemin="0"
+            :aria-valuemax="meta"
+            :aria-label="metaTexto"
+          >
+            <span :style="{ transform: `scaleX(${avance})` }" />
+          </div>
+          <p class="sub meta">{{ metaTexto }}</p>
+        </template>
+        <p class="siguiente">
+          Escanee sus jabas. Para cambiar de trabajador, escanee otro fotocheck.
+        </p>
+      </section>
+
+      <section v-else-if="!camara" class="tarjeta espera" aria-labelledby="espera-titulo">
+        <span class="espera-icono" aria-hidden="true"><IdCard :stroke-width="2" /></span>
+        <h2 id="espera-titulo">Escanee el fotocheck del trabajador</h2>
+        <p class="sub">Después, cada jaba que entregue se suma a su cuenta.</p>
+      </section>
+
+      <section
+        v-if="ultima"
+        :key="ultima.id"
+        class="lectura"
+        :class="`lectura--${ultima.estado}`"
+        aria-label="Última lectura"
+      >
+        <component
+          :is="ICONOS[ultima.estado]"
+          class="lectura-icono"
+          aria-hidden="true"
+          :stroke-width="2.5"
+        />
         <div>
-          <h2 id="trabajador-nombre">{{ nombreLegible(actual.nombre) }}</h2>
-          <p class="sub">
-            <span class="mono">DNI {{ actual.identificador }}</span> · {{ tipoPagoLegible(actual) }}
-          </p>
+          <p class="lectura-palabra">{{ ultima.palabra }}</p>
+          <p class="lectura-titulo" :class="{ mono: !ultima.esTrabajador }">{{ ultima.titulo }}</p>
+          <p class="lectura-detalle">{{ ultima.detalle }} · {{ ultima.hora }}</p>
         </div>
+      </section>
+
+      <div v-if="!camara && (conCamara || !listo)" class="escanear-fijo">
+        <PlBoton
+          tamano="campo"
+          ancho
+          :cargando="j.cargando && !listo"
+          :desactivado="!listo || !conCamara"
+          @click="camara = true"
+        >
+          <template v-if="listo" #icono><Camera aria-hidden="true" /></template>
+          {{ listo ? 'Escanear con la cámara' : 'Cargando planilla…' }}
+        </PlBoton>
       </div>
-      <p class="conteo">
-        <strong>{{ jabas }}</strong>
-        <span>{{ jabas === 1 ? 'jaba' : 'jabas' }} en esta jornada</span>
-      </p>
-      <div
-        class="avance"
-        role="progressbar"
-        :aria-valuenow="jabas"
-        aria-valuemin="0"
-        :aria-valuemax="META_DEMO"
-        :aria-label="metaTexto"
-      >
-        <span :style="{ transform: `scaleX(${avance})` }" />
-      </div>
-      <p class="sub meta">{{ metaTexto }}</p>
-      <p class="siguiente">
-        Escanee sus jabas. Para cambiar de trabajador, escanee otro fotocheck.
-      </p>
-    </section>
 
-    <section v-else class="tarjeta espera" aria-labelledby="espera-titulo">
-      <span class="espera-icono" aria-hidden="true"><IdCard :stroke-width="2" /></span>
-      <h2 id="espera-titulo">Escanee el fotocheck del trabajador</h2>
-      <p class="sub">Después, cada jaba que entregue se suma a su cuenta.</p>
-    </section>
-
-    <section
-      v-if="ultima"
-      :key="ultima.id"
-      class="lectura"
-      :class="`lectura--${ultima.estado}`"
-      aria-label="Última lectura"
-    >
-      <component
-        :is="ICONOS[ultima.estado]"
-        class="lectura-icono"
-        aria-hidden="true"
-        :stroke-width="2.5"
-      />
-      <div>
-        <p class="lectura-palabra">{{ ultima.palabra }}</p>
-        <p class="lectura-titulo" :class="{ mono: !ultima.esTrabajador }">{{ ultima.titulo }}</p>
-        <p class="lectura-detalle">{{ ultima.detalle }} · {{ ultima.hora }}</p>
-      </div>
-    </section>
-
-    <div class="escanear-fijo">
-      <PlBoton
-        tamano="campo"
-        ancho
-        :cargando="cargandoPlanilla"
-        :desactivado="guion.length === 0"
-        @click="escanear"
-      >
-        <template v-if="!cargandoPlanilla" #icono><ScanLine aria-hidden="true" /></template>
-        {{ cargandoPlanilla ? 'Cargando planilla…' : 'Escanear' }}
-      </PlBoton>
-    </div>
-
-    <div class="acciones">
-      <form v-if="manual" class="manual" novalidate @submit.prevent="enviarCodigo">
-        <label for="codigo-manual">DNI del trabajador o código de la jaba</label>
-        <div class="manual-fila">
-          <input
-            id="codigo-manual"
-            ref="campoCodigo"
-            v-model="codigo"
-            class="mono"
-            autocapitalize="characters"
-            autocomplete="off"
-            placeholder="43084961 o J-004820"
-            :aria-invalid="errorCodigo ? true : undefined"
-            aria-describedby="codigo-error"
-          />
-          <PlBoton tipo="submit">Registrar</PlBoton>
-        </div>
-        <p id="codigo-error" class="error" role="alert">{{ errorCodigo }}</p>
-        <PlBoton variante="texto" @click="manual = false">Cancelar</PlBoton>
-      </form>
-      <PlBoton v-else variante="secundario" tamano="campo" ancho @click="abrirManual">
-        <template #icono><Keyboard aria-hidden="true" /></template>
-        Ingresar código a mano
-      </PlBoton>
-
-      <p class="demo">
-        Demostración: «Escanear» simula el lector con la planilla sintética de ejemplo.
-      </p>
-    </div>
-
-    <section v-if="lecturas.length" class="recientes" aria-labelledby="recientes-titulo">
-      <h2 id="recientes-titulo">Lecturas recientes</h2>
-      <ol>
-        <li v-for="l in lecturas" :key="l.id">
-          <span class="reciente-texto">
-            <span :class="{ mono: !l.esTrabajador }">{{ l.titulo }}</span>
-            <span class="sub">{{ l.detalle }}</span>
+      <div class="acciones">
+        <p class="lector-listo">
+          <ScanLine aria-hidden="true" />
+          <span>
+            {{
+              conCamara
+                ? 'También lee el escáner del equipo (PDA, USB o Bluetooth) sin tocar nada.'
+                : 'Use el escáner del equipo (PDA, USB o Bluetooth): lee sin tocar nada.'
+            }}
           </span>
-          <span class="hora">{{ l.hora }}</span>
-          <PlEstado :tipo="l.estado" :texto="l.esTrabajador ? 'Trabajador' : undefined" />
-        </li>
-      </ol>
-    </section>
+        </p>
+
+        <form v-if="manual" class="manual" novalidate @submit.prevent="enviarCodigo">
+          <label for="codigo-manual">DNI del trabajador o código de la jaba</label>
+          <div class="manual-fila">
+            <input
+              id="codigo-manual"
+              ref="campoCodigo"
+              v-model="codigo"
+              class="mono"
+              autocapitalize="characters"
+              autocomplete="off"
+              placeholder="43084961 o J-004820"
+              :aria-invalid="errorCodigo ? true : undefined"
+              aria-describedby="codigo-error"
+            />
+            <PlBoton tipo="submit">Registrar</PlBoton>
+          </div>
+          <p id="codigo-error" class="error" role="alert">{{ errorCodigo }}</p>
+          <PlBoton variante="texto" @click="manual = false">Cancelar</PlBoton>
+        </form>
+        <PlBoton v-else variante="secundario" tamano="campo" ancho @click="abrirManual">
+          <template #icono><Keyboard aria-hidden="true" /></template>
+          Ingresar código a mano
+        </PlBoton>
+
+        <PlBoton v-if="deshacible" variante="texto" @click="deshacer">
+          <template #icono><Undo2 aria-hidden="true" /></template>
+          Deshacer <span class="mono">{{ deshacible.sku }}</span>
+        </PlBoton>
+
+        <div class="demo">
+          <p>
+            Demostración: sin escáner ni etiquetas, el simulador entrega lecturas de la planilla
+            sintética.
+          </p>
+          <PlBoton variante="secundario" :desactivado="!listo" @click="simular">
+            <template #icono><ScanLine aria-hidden="true" /></template>
+            Simular una lectura
+          </PlBoton>
+        </div>
+      </div>
+
+      <section v-if="vistas.length > 1" class="recientes" aria-labelledby="recientes-titulo">
+        <h2 id="recientes-titulo">Lecturas recientes</h2>
+        <ol>
+          <li v-for="l in vistas" :key="l.id">
+            <span class="reciente-texto">
+              <span :class="{ mono: !l.esTrabajador }">{{ l.titulo }}</span>
+              <span class="sub">{{ l.detalle }}</span>
+            </span>
+            <span class="hora">{{ l.hora }}</span>
+            <PlEstado
+              :tipo="l.estado"
+              :texto="l.esTrabajador ? 'Trabajador' : l.palabra"
+              :icono="ICONOS[l.estado]"
+            />
+          </li>
+        </ol>
+      </section>
+    </template>
 
     <p class="solo-lector" aria-live="polite">{{ anuncio }}</p>
   </div>
@@ -358,7 +447,59 @@ function tipoPagoLegible(t: Trabajador) {
   gap: var(--e-3);
 }
 .lugar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--e-3);
   padding-top: var(--e-2);
+}
+.cambiar {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--toque-min);
+  padding: 0 var(--e-4);
+  border: 1px solid var(--borde-campo);
+  border-radius: var(--radio-pildora);
+  background: var(--superficie);
+  color: var(--texto);
+  font-weight: 800;
+  text-decoration: none;
+}
+.boton-enlace {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: var(--toque);
+  margin-top: var(--e-3);
+  border-radius: var(--radio-pildora);
+  background: var(--accion);
+  color: var(--texto-inverso);
+  font-size: var(--t-m);
+  font-weight: 800;
+  text-decoration: none;
+}
+.cambiar:focus-visible,
+.boton-enlace:focus-visible {
+  outline: 3px solid var(--accion);
+  outline-offset: 3px;
+}
+.lector-listo {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e-2);
+  color: var(--texto-2);
+  font-size: var(--t-s);
+  font-weight: 700;
+}
+.lector-listo svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  margin-top: 1px;
+}
+.acciones > :deep(.boton--texto) {
+  justify-self: center;
 }
 .lugar h1 {
   font-size: var(--t-l);
@@ -592,8 +733,16 @@ function tipoPagoLegible(t: Trabajador) {
   display: none;
 }
 .demo {
+  display: grid;
+  gap: var(--e-2);
+  justify-items: center;
+  margin-top: var(--e-2);
+  padding: var(--e-4);
+  border: 1px dashed var(--borde-campo);
+  border-radius: var(--radio-l);
   color: var(--texto-2);
   font-size: var(--t-xs);
+  font-weight: 600;
   text-align: center;
 }
 .recientes {

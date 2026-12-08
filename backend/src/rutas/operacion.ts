@@ -34,8 +34,27 @@ interface Dependencias {
 }
 
 /** Rutas para los dispositivos de campo (usuario de campo o administrador). */
-export function rutasCampo({ registro }: Pick<Dependencias, 'registro'>) {
+export function rutasCampo({
+  registro,
+  datos,
+  reloj = () => new Date(),
+}: Pick<Dependencias, 'registro' | 'datos'> & { reloj?: () => Date }) {
   const r = new Hono<Variables>()
+
+  /**
+   * Lo que el dispositivo necesita para marcar sin conexión: cómo reconocer un fotocheck y
+   * una etiqueta de jaba, la meta del día y la fecha del servidor (para no fiarse del reloj
+   * del equipo). Se guarda en el dispositivo y se usa hasta la próxima conexión.
+   */
+  r.get('/configuracion', async (c) => {
+    const configuracion = await datos.configuracion()
+    if (!configuracion) throw new HTTPException(409, { message: 'Aún no hay configuración' })
+    return c.json({
+      lectura: configuracion.lectura,
+      metaJabasDia: configuracion.parametrosPago.metaJabasDia,
+      fechaServidor: reloj().toISOString(),
+    })
+  })
 
   r.post('/lotes', async (c) => {
     const lote = (await c.req.json().catch(() => null)) as LoteCampo | null

@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { onBeforeUnmount, onMounted } from 'vue'
 import { RouterLink, RouterView } from 'vue-router'
+import { useJornada } from '@/stores/jornada'
 import { ClipboardList, Clock3, ScanLine, ChartColumn } from 'lucide-vue-next'
 
 const pestanas = [
@@ -8,6 +10,19 @@ const pestanas = [
   { nombre: 'parte', texto: 'Parte', icono: ClipboardList },
   { nombre: 'resumen', texto: 'Resumen', icono: ChartColumn },
 ] as const
+
+// La jornada se envía sola: al abrir, cada minuto si queda algo y al volver la señal.
+const jornada = useJornada()
+let reloj: ReturnType<typeof setInterval> | undefined
+onMounted(() => {
+  jornada.revisarDia()
+  jornada.programarEnvio(1000)
+  reloj = setInterval(() => {
+    jornada.revisarDia()
+    if (jornada.pendientes) void jornada.sincronizar()
+  }, 60_000)
+})
+onBeforeUnmount(() => clearInterval(reloj))
 </script>
 
 <template>

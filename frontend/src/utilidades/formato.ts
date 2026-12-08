@@ -26,9 +26,9 @@ export function fechaCorta(iso: string): string {
 export function fechaHora(iso: string): string {
   const d = new Date(iso)
   if (Number.isNaN(d.getTime())) return iso
-  const hh = String(d.getHours()).padStart(2, '0')
-  const mm = String(d.getMinutes()).padStart(2, '0')
-  return `${fecha(d.toISOString())} ${hh}:${mm}`
+  const dos = (n: number) => String(n).padStart(2, '0')
+  // Fecha y hora LOCALES las dos (antes la fecha salía en UTC: de noche mostraba el día siguiente).
+  return `${dos(d.getDate())}/${dos(d.getMonth() + 1)}/${d.getFullYear()} ${dos(d.getHours())}:${dos(d.getMinutes())}`
 }
 
 /** 450 → `7:30 h` */

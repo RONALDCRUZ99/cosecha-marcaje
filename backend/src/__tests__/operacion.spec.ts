@@ -109,6 +109,21 @@ function enviarLote(lote: unknown, usuario = 'campo.demo') {
   return llamar('POST', '/api/campo/lotes', lote, usuario)
 }
 
+describe('configuración para el dispositivo de campo', () => {
+  it('entrega patrones de lectura, meta y fecha del servidor al usuario de campo', async () => {
+    const r = await llamar('GET', '/api/campo/configuracion', undefined, 'campo.demo')
+    expect(r.status).toBe(200)
+    const c = await json<{
+      lectura: { patronSku: string; patronTrabajador: string }
+      metaJabasDia: number
+      fechaServidor: string
+    }>(r)
+    expect(c.lectura.patronSku).toBeTruthy()
+    expect(c.metaJabasDia).toBe(35)
+    expect(Number.isNaN(Date.parse(c.fechaServidor))).toBe(false)
+  })
+})
+
 // ── Recepción desde campo ────────────────────────────────────────────────────
 
 describe('recepción de lotes desde los dispositivos', () => {

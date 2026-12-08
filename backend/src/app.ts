@@ -210,7 +210,7 @@ export function crearApp({
   // Dispositivos de campo (también el administrador puede registrar).
   const campo = new Hono<{ Variables: VariablesSesion }>()
   campo.use('*', conSesion, requiereRol('campo', 'admin'))
-  campo.route('/', rutasCampo({ registro }))
+  campo.route('/', rutasCampo({ registro, datos, reloj }))
   app.route('/api/campo', campo)
 
   app.route('/api/admin', admin)

@@ -345,11 +345,16 @@ llega a la API ERP simulada en el formato del perfil, reintentando ante caídas 
       no solo por tono, selectores y textos; veredicto «ship»).
 
 ### Fase 9 — Frontend campo (web)
-- [ ] Inicio de labor: fundo → lote → centro de costo → actividad → labor.
-- [ ] Marcaje con `lectorCodigos` (cámara web, teclado/HID, manual, simulador de escáner),
-      feedback visual y sonoro, contador del trabajador en curso, deshacer.
-- [ ] Horas, parte diario, mi resumen del día; cola offline con reintento.
-- [ ] Fotochecks y etiquetas de jaba de ejemplo para imprimir y probar.
+- [x] Inicio de labor: fundo → lote → centro de costo → actividad → labor (una pregunta por
+      pantalla; los pasos con una sola opción se eligen solos).
+- [x] Marcaje con `lectorCodigos` (cámara web con BarcodeDetector/ZXing, teclado/HID por
+      velocidad de tecleo, evento de intent para el APK, manual, simulador de escáner),
+      feedback visual, sonoro y por vibración, contador del trabajador en curso, deshacer.
+- [x] Horas, parte diario, mi resumen del día; cola offline con reintento (lotes idempotentes:
+      un lote sin respuesta se reenvía idéntico; el cambio de día conserva lo no enviado).
+- [x] Fotochecks y etiquetas de jaba de ejemplo para imprimir y probar (`/imprimir`).
+- [x] Revisión final de Impeccable (una ronda: fotochecks CR80 exactos, deshacer que nombra la
+      jaba, franja de pasos AAA, «Sin horas» como estado, sin botón de cámara en PDA; «ship»).
 
 ### Fase 10 — Publicación web y tour
 - [ ] Hosting del backend (decidir) + frontend en Vercel; tour corto por rol.

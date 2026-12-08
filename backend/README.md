@@ -24,6 +24,7 @@ El contrato completo está en **`GET /api/openapi.json`** (OpenAPI 3.1). Resumen
 | GET | `/api/auth/yo` | con sesión |
 | GET | `/api/catalogos` | con sesión — fundos, lotes, centros de costo, actividades, labores |
 | GET | `/api/trabajadores` | con sesión — trabajadores homologados y filtrados |
+| GET | `/api/campo/configuracion` | campo o admin — patrones de lectura, meta del día y fecha del servidor |
 | POST | `/api/campo/lotes` | campo o admin — jabas, horas, partes, anulaciones y eventos (idempotente por `idLote` y por id de jaba) |
 | POST | `/api/admin/jabas/{id}/anular` | admin — con motivo |
 | GET | `/api/admin/tablero?fecha` | admin — totales, por hora, por día, por fundo/lote, alertas |

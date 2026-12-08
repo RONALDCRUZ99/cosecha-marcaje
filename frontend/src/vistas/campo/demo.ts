@@ -1,52 +1,29 @@
 /**
- * Datos de DEMOSTRACIÓN de la pantalla de marcaje. El motor de lecturas y los trabajadores son
- * los reales (`@compartido/marcaje` y `/api/trabajadores`); lo que se simula aquí es el lugar de
- * trabajo elegido y lo que entregaría el escáner. En la fase 9 llegan el inicio de labor, el
- * lector de códigos y la cola sin conexión.
+ * Simulador de escáner para la DEMOSTRACIÓN: entrega, en orden, lo que leería un lector real
+ * en una cuadrilla. Sirve para probar la app sin fotochecks ni etiquetas impresas (las hay
+ * para imprimir en «Fotochecks y etiquetas»). Los trabajadores son los reales de la planilla
+ * sintética; los SKU se generan nuevos en cada jornada para no chocar con los ya enviados.
  */
-import type { ConfigLectura } from '@compartido/marcaje'
-import type { ContextoLabor, Trabajador } from '@compartido/tipos'
+import type { Trabajador } from '@compartido/tipos'
 
-export const contextoDemo: ContextoLabor & {
-  fundo: string
-  lote: string
-  centroCosto: string
-  labor: string
-} = {
-  fecha: new Date().toISOString().slice(0, 10),
-  fundoId: 'F1',
-  loteId: 'L-101',
-  centroCostoId: 'CC-101',
-  actividadId: 'ACT-COSECHA',
-  laborId: 'LAB-RECOLECCION',
-  usuarioId: 'U-CAMPO',
-  dispositivo: 'web-demo',
-  fundo: 'Las Palmeras',
-  lote: 'Lote 101',
-  centroCosto: 'COS-101',
-  labor: 'Recolección',
+/** Base de SKU distinta por día y equipo, en el rango de las etiquetas de prueba (J-5xxxxx). */
+export function baseSkuDemo(semilla: string, fecha: string): number {
+  let h = 2166136261
+  for (const c of `${semilla}|${fecha}`) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0
+  return 500000 + (h % 4000) * 100
 }
-
-/** Mismos patrones que la configuración de ejemplo del backend. */
-export const configLecturaDemo: ConfigLectura = {
-  patronSku: '^J-\\d{6}$',
-  patronTrabajador: '^\\d{8}$',
-  minutosMaxGrupo: null,
-}
-
-export const META_DEMO = 35
 
 /**
- * Lo que "leería" el escáner en la demo, en orden: fotocheck → jabas (con una lectura doble
- * del mismo SKU) → otro fotocheck → jabas, una jaba que ya es de otro trabajador y un fotocheck
- * de alguien que no está activo.
+ * Lo que «leería» el escáner, en orden: fotocheck → jabas (con una lectura doble del mismo
+ * SKU, el otro lado de la jaba) → otro fotocheck → jabas, una jaba que ya es de otro
+ * trabajador, un fotocheck de alguien que no está activo, y vuelta al primero.
  */
-export function guionDeLecturas(trabajadores: Trabajador[]): string[] {
+export function guionDeLecturas(trabajadores: Trabajador[], base = 900000): string[] {
   const activos = trabajadores.filter((t) => t.estado === 'activo')
   const inactivo = trabajadores.find((t) => t.estado !== 'activo')
   const [a, b] = activos
   if (!a || !b) return []
-  const sku = (n: number) => `J-${String(900000 + n).padStart(6, '0')}`
+  const sku = (n: number) => `J-${String(base + n).padStart(6, '0')}`
   return [
     a.identificador,
     sku(1),

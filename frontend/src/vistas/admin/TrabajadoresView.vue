@@ -1,12 +1,16 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { CircleAlert, Search } from 'lucide-vue-next'
+import { useRouter } from 'vue-router'
+import { CircleAlert, Printer, Search } from 'lucide-vue-next'
 import type { Trabajador } from '@compartido/tipos'
+import PlBoton from '@/componentes/PlBoton.vue'
 import PlEstado from '@/componentes/PlEstado.vue'
 import { panel, type Catalogos } from '@/api/admin'
 import { useCarga } from '@/composables/useCarga'
 import { fecha as fmtFecha, numero } from '@/utilidades/formato'
 import { nombreLegible } from '@/utilidades/nombres'
+
+const router = useRouter()
 
 const { datos: lista, cargando, error, cargar } = useCarga(panel.trabajadores)
 const catalogos = ref<Catalogos | null>(null)
@@ -55,6 +59,10 @@ const pago = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
         <h1>Trabajadores</h1>
         <p>Personal de cosecha homologado desde la API de planilla (datos sintéticos).</p>
       </div>
+      <PlBoton variante="secundario" @click="router.push({ name: 'imprimir' })">
+        <template #icono><Printer aria-hidden="true" /></template>
+        Fotochecks de prueba
+      </PlBoton>
     </header>
 
     <div class="filtros">
