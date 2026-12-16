@@ -48,6 +48,9 @@ npx vitest run -t "redondea"               # una prueba por nombre
   y `?pasos=N` avanza N lecturas del simulador; en Integración, `?perfil=…&campo=…` abre un
   perfil con un campo elegido; `?tour=0` no ofrece el recorrido. `DEVTOOLS=0` desactiva Vue
   DevTools.
+- APK (Capacitor, en `frontend/android`): `npm run apk:sync` (web con `.env.apk` + `cap sync`).
+  Se compila en GitHub Actions (`apk.yml`): a mano deja el APK como artefacto; un tag `v*`
+  crea la Release. No hace falta Android Studio local.
 - `backend/`: `npm run dev` (servidor con recarga), `npm run build`.
 - **npm en esta máquina**: la red corta descargas (`ECONNRESET`). Si `npm install` falla o
   se cuelga, usar `npm install --prefer-offline --maxsockets=3 --fetch-retries=10

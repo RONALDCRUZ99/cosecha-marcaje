@@ -373,10 +373,18 @@ llega a la API ERP simulada en el formato del perfil, reintentando ante caídas 
       ofrece la primera vez y queda en «Ver recorrido» (`?tour=0` lo evita en capturas).
 
 ### Fase 11 — APK Android
-- [ ] Capacitor; abre en la interfaz de campo con el usuario `campo.demo`.
-- [ ] Lector: ML Kit (cámara) + intents de PDA configurables + teclado/HID.
-- [ ] Trabajo sin conexión con cola y sincronización.
-- [ ] Build en GitHub Actions y publicación como Release (tag `v*`).
+- [x] Capacitor 8 (`frontend/android`); abre en la interfaz de campo con el usuario
+      `campo.demo` y habla con el backend publicado (`frontend/.env.apk`).
+- [x] Lector: intents de PDA configurables (plugin nativo propio `LectorIntent`) +
+      teclado/HID + cámara. *Decisión*: la cámara usa el mismo lector web (BarcodeDetector,
+      que en Android lo resuelve el sistema, o ZXing) dentro del APK, sin plugin de ML Kit:
+      una sola implementación y lectura continua sin pantalla nativa aparte. ML Kit queda como
+      mejora si en campo hiciera falta más velocidad.
+- [x] Trabajo sin conexión con cola y sincronización (la misma de la web: la jornada se
+      guarda en el equipo).
+- [x] Build en GitHub Actions (`.github/workflows/apk.yml`) y publicación como Release
+      (tag `v*`): primera, `v0.1.0`. Firmado con la clave de depuración (demo).
+- [ ] Probar en equipos reales: celular (cámara), PDA (intent) y escáner Bluetooth (teclado).
 
 **Listo cuando**: el APK se instala y marca en un celular, una PDA y con un escáner Bluetooth.
 
