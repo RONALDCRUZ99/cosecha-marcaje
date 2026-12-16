@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import type { Rol } from '@compartido/tipos'
 import { useSesion } from '@/stores/sesion'
+import { enApk } from '@/lector/intentNativo'
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -142,8 +143,17 @@ const router = createRouter({
   ],
 })
 
+let intentoApk = false
+
 router.beforeEach(async (destino) => {
   const sesion = useSesion()
+  // APK de campo: abre en la interfaz de campo con el usuario de la demo (si no hay señal en el
+  // primer arranque, queda la pantalla de ingreso con su aviso).
+  if (enApk() && !sesion.activa && !intentoApk) {
+    intentoApk = true
+    await sesion.ingresar('campo.demo', 'demo2026').catch(() => undefined)
+    if (sesion.activa && (destino.path === '/' || destino.name === 'ingreso')) return '/campo'
+  }
   // Solo en desarrollo: ?demo=campo|admin inicia sesión con el usuario demo (capturas y pruebas).
   const demo = destino.query.demo
   if (

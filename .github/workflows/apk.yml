@@ -1,0 +1,66 @@
+name: APK
+
+# APK de campo (Capacitor). Se compila en GitHub, sin Android Studio local:
+# - a mano (Actions → APK → Run workflow): deja el APK como artefacto del workflow;
+# - con un tag v* (git tag v1.0.0 && git push --tags): además crea la Release con el APK.
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - run: npm ci
+      - name: Web para el APK (apunta al backend publicado)
+        run: npm run build:apk
+      - run: npx cap sync android
+
+      - name: Versión
+        id: version
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then V="${GITHUB_REF_NAME#v}"; else V="0.0.0-dev.${GITHUB_RUN_NUMBER}"; fi
+          echo "nombre=$V" >> "$GITHUB_OUTPUT"
+
+      - name: Compilar APK
+        working-directory: frontend/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon \
+            -PversionName=${{ steps.version.outputs.nombre }} -PversionCode=${{ github.run_number }}
+          mkdir -p ../../salida
+          cp app/build/outputs/apk/debug/app-debug.apk ../../salida/PickLog-${{ steps.version.outputs.nombre }}.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PickLog-${{ steps.version.outputs.nombre }}
+          path: salida/*.apk
+
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" salida/*.apk \
+            --title "PickLog $GITHUB_REF_NAME" \
+            --notes "APK de campo de la demo (datos sintéticos). Firmado con la clave de depuración: para instalarlo, permitir «orígenes desconocidos». Se conecta a https://picklog.onrender.com; entra como campo.demo."

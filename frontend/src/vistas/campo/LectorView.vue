@@ -9,6 +9,7 @@ import { RouterLink } from 'vue-router'
 import { ArrowLeft, CircleCheck, ScanLine } from 'lucide-vue-next'
 import { avisar } from '@/lector/aviso'
 import { camaraDisponible } from '@/lector/camara'
+import { configurarIntent, enApk } from '@/lector/intentNativo'
 import {
   guardarConfigLector,
   leerConfigLector,
@@ -20,7 +21,16 @@ import '@/estilos/campo.css'
 const config = ref(leerConfigLector())
 const prueba = ref<{ texto: string; fuente: FuenteLectura } | null>(null)
 
-watch(config, (c) => guardarConfigLector(c), { deep: true })
+const intentActivo = ref(false)
+watch(
+  config,
+  async (c) => {
+    guardarConfigLector(c)
+    // En el APK, el receptor del intent se vuelve a registrar con la acción y la clave nuevas.
+    intentActivo.value = await configurarIntent(c)
+  },
+  { deep: true, immediate: true },
+)
 
 useLectorCodigos(
   (texto, fuente) => {
@@ -113,7 +123,15 @@ const FUENTE: Record<FuenteLectura, string> = {
           Clave del dato
           <input v-model.trim="config.intent.extra" class="mono" autocomplete="off" />
         </label>
-        <p class="nota-campo">Se aplica en el APK (Fase 11). En el navegador no hay intents.</p>
+        <p class="nota-campo">
+          {{
+            !enApk()
+              ? 'Solo en el APK: el navegador no recibe intents.'
+              : intentActivo
+                ? 'Escuchando este intent en el equipo.'
+                : 'Escriba la acción del intent para empezar a escuchar.'
+          }}
+        </p>
       </div>
     </section>
 
