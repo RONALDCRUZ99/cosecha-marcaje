@@ -141,5 +141,5 @@ El backend es un intermediario: **API de planilla → filtrar → procesar → A
 - Las demos 02–04 reutilizan los datos maestros de esta (fundo → lote, centros de costo,
   cosecheros): mantener ese modelo limpio. Reglas generales en `../INSTRUCCIONES.md`.
 - Windows, 8 GB de RAM: un solo servidor de desarrollo a la vez.
-- Repo privado `RONALDCRUZ99/cosecha-marcaje` (público al terminar).
+- Repo público `RONALDCRUZ99/cosecha-marcaje`; demo en https://picklog.onrender.com.
 - Responder al usuario, documentar, UI y commits: **en español**.

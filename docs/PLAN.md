@@ -395,7 +395,8 @@ llega a la API ERP simulada en el formato del perfil, reintentando ante caídas 
 - [ ] Video del flujo: marcar en el APK → verlo en el admin → conciliar → pre-planilla →
       envío al ERP (grabarlo en un celular real).
 - [x] Sección «Cómo escala» (en el README).
-- [ ] Repo público (confirmarlo: publica también el historial y la Release con el APK).
+- [x] Repo público (2026-12-15): https://github.com/RONALDCRUZ99/cosecha-marcaje, con la demo
+      como sitio del repo y la Release del APK descargable.
 - [ ] Enlaces en el caso `cosecha-registro-campo` del CMS del portafolio.
 - [ ] Material para la página de producto (ver `docs/propuesta-pagina-producto.md`).
 
