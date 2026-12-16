@@ -8,8 +8,8 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // El build de GitHub Actions pasa la versión del tag (-PversionName=1.2.0 -PversionCode=N).
-        versionCode (project.findProperty("versionCode") ?: "1") as Integer
-        versionName (project.findProperty("versionName") ?: "0.0.0-dev")
+        versionCode Integer.parseInt((project.findProperty("versionCode") ?: "1").toString())
+        versionName((project.findProperty("versionName") ?: "0.0.0-dev").toString())
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
