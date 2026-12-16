@@ -1,0 +1,15 @@
+# Ignorados al construir con despliegue/Dockerfile (BuildKit lee <Dockerfile>.dockerignore).
+**/node_modules
+**/dist
+**/dist-*
+**/coverage
+backend/datos-trabajo
+.git
+.github
+.impeccable
+.claude
+.vscode
+Logos/original
+docs
+*.log
+firma.html

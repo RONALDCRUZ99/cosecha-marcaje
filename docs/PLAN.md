@@ -205,8 +205,8 @@ docs/                    ← plan y documentos para compartir
 - El frontend **solo habla con nuestro backend**. Las claves de las APIs externas y los
   perfiles de mapeo viven en el backend, nunca en el APK.
 - Rutas por rol (`/admin/...`, `/campo/...`); el backend valida el token y el rol.
-- Hosting del backend: pendiente (Vercel functions no conserva archivos JSON; alternativas
-  con disco: Render, Railway, Fly). Se decide antes de publicar.
+- Despliegue: un solo servicio Node que también sirve la web (`DIR_WEB`). Opciones y pasos en
+  `docs/despliegue.md`; recomendado empezar con Render gratuito.
 
 ### Lectura de códigos: celulares, PDAs y escáneres de cualquier marca
 Una sola interfaz `lectorCodigos` con fuentes intercambiables, elegidas en cada equipo en
@@ -364,7 +364,11 @@ llega a la API ERP simulada en el formato del perfil, reintentando ante caídas 
       jaba, franja de pasos AAA, «Sin horas» como estado, sin botón de cámara en PDA; «ship»).
 
 ### Fase 10 — Publicación web y tour
-- [ ] Hosting del backend (decidir) + frontend en Vercel; tour corto por rol.
+- [x] Despliegue preparado sin publicar (decisión 2026-12-15): un solo servicio (el backend sirve
+      la web), imagen Docker probada en CI, blueprint de Render. Opciones investigadas en
+      `docs/despliegue.md`.
+- [ ] Publicar (cuando se decida el proveedor).
+- [ ] Tour corto por rol.
 
 ### Fase 11 — APK Android
 - [ ] Capacitor; abre en la interfaz de campo con el usuario `campo.demo`.

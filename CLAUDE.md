@@ -24,6 +24,8 @@ El plan por fases y las decisiones están en `docs/PLAN.md` (marcar casillas al 
   ERP), APIs externas **simuladas** (planilla, catálogos, ERP), usuarios demo, log.
 - `frontend/` — Vue 3 + Vite + TypeScript (Pinia, Vue Router). Web admin + interfaz de campo;
   luego se empaqueta con Capacitor como APK.
+- `despliegue/` — Dockerfile (un solo servicio: API + APIs simuladas + web) y blueprint de
+  Render. Opciones y pasos en `docs/despliegue.md`.
 - `docs/` — plan y documentos para compartir. Cualquier otra cosa que no sea frontend ni
   backend va en su propia carpeta de raíz, nunca suelta en la raíz.
 - `Logos/` — logos de PickLog (marca).

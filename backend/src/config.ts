@@ -2,6 +2,11 @@ export interface Config {
   puerto: number
   secretoToken: string
   dirDatos: string
+  /**
+   * Carpeta con la web compilada (`frontend/dist`). Si se indica, este mismo servidor la sirve
+   * y todo queda en una sola dirección (sin CORS ni URL aparte para la API).
+   */
+  dirWeb: string | null
   semillaDatos: number
   /** Horas de validez de un token de sesión. */
   horasSesion: number
@@ -32,11 +37,13 @@ export function leerConfig(env: Record<string, string | undefined> = process.env
   if (produccion && secretoToken.length < 32) {
     throw new Error('SECRETO_TOKEN es obligatorio en producción (mínimo 32 caracteres).')
   }
-  const puerto = entero(env.PUERTO, 8787)
+  // PORT es la variable que fijan los proveedores (Render, Railway, Fly…); PUERTO, la nuestra.
+  const puerto = entero(env.PUERTO ?? env.PORT, 8787)
   return {
     puerto,
     secretoToken: secretoToken || SECRETO_DESARROLLO,
     dirDatos: env.DIR_DATOS?.trim() || './datos-trabajo',
+    dirWeb: env.DIR_WEB?.trim() || null,
     semillaDatos: entero(env.SEMILLA_DATOS, 2026),
     horasSesion: entero(env.HORAS_SESION, 12),
     produccion,

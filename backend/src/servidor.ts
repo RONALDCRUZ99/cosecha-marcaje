@@ -1,4 +1,5 @@
 import { serve } from '@hono/node-server'
+import { serveStatic } from '@hono/node-server/serve-static'
 import { AlmacenJson } from './almacen/almacen'
 import { crearApp } from './app'
 import { leerConfig } from './config'
@@ -23,6 +24,21 @@ if (!(await repositorio.resumen()).cargados) {
 }
 
 const app = crearApp({ config, almacen })
+
+// Despliegue en un solo servicio: además de la API, este servidor entrega la web compilada.
+// Las rutas de la app (/admin/…, /campo/…) devuelven index.html y el router de Vue decide.
+if (config.dirWeb) {
+  const esApi = (ruta: string) => ruta.startsWith('/api/') || ruta.startsWith('/externo/')
+  app.use('*', async (c, siguiente) =>
+    esApi(c.req.path) ? siguiente() : serveStatic({ root: config.dirWeb! })(c, siguiente),
+  )
+  app.get('*', async (c, siguiente) =>
+    esApi(c.req.path)
+      ? siguiente()
+      : serveStatic({ root: config.dirWeb!, path: 'index.html' })(c, siguiente),
+  )
+  console.log(`Sirviendo la web desde ${config.dirWeb}`)
+}
 
 serve({ fetch: app.fetch, port: config.puerto }, async ({ port }) => {
   console.log(`Backend de cosecha escuchando en http://localhost:${port}`)

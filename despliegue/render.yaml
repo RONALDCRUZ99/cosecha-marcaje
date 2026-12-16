@@ -1,0 +1,17 @@
+# Blueprint de Render (en el panel: New → Blueprint, «Blueprint path» = despliegue/render.yaml).
+# Plan gratuito: duerme tras 15 min sin visitas (el primer acceso tarda ~1 min) y su disco no
+# es permanente: al reiniciarse vuelven los datos de ejemplo. Para una demo, eso la limpia sola.
+services:
+  - type: web
+    name: picklog
+    runtime: docker
+    plan: free
+    dockerfilePath: ./despliegue/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/salud
+    autoDeploy: true
+    envVars:
+      - key: SECRETO_TOKEN
+        generateValue: true
+      - key: PROBABILIDAD_ERROR
+        value: '0.05'
