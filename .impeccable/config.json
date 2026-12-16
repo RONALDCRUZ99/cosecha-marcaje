@@ -1,7 +1,11 @@
 {
   "detector": {
     "ignoreRules": [],
-    "ignoreFiles": [],
+    "ignoreFiles": [
+      "frontend/android/app/src/main/assets/public/**",
+      "frontend/dist/**",
+      "frontend/dist-*/**"
+    ],
     "ignoreValues": [
       {
         "rule": "cream-palette",
