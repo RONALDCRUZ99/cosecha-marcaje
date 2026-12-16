@@ -27,6 +27,7 @@ RUN cd backend && npm run build && npm prune --omit=dev
 # ── Imagen final ─────────────────────────────────────────────────────────────
 FROM node:24-slim
 ENV NODE_ENV=production \
+    TZ=America/Lima \
     PUERTO=8787 \
     DIR_WEB=/app/web \
     DIR_DATOS=/app/datos

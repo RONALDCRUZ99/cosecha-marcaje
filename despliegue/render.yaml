@@ -13,5 +13,7 @@ services:
     envVars:
       - key: SECRETO_TOKEN
         generateValue: true
+      - key: TZ
+        value: America/Lima
       - key: PROBABILIDAD_ERROR
         value: '0.05'

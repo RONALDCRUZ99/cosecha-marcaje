@@ -1,7 +1,8 @@
 # Despliegue de PickLog
 
-Estado: **preparado, sin publicar** (decisión de 2026-12-15). Este documento reúne la
-investigación de opciones y los pasos para publicar cuando se decida.
+Estado: **publicado en Render (plan gratuito)** desde 2026-12-15:
+**https://picklog.onrender.com**. Se actualiza solo con cada push a `main`. Este documento
+reúne la investigación de opciones y los pasos.
 
 ## Qué hay que alojar
 
@@ -69,8 +70,8 @@ Fuentes:
 
 ## Pasos para publicar en Render
 
-1. En Render: **New → Blueprint**, conectar el repo y poner `despliegue/render.yaml` como
-   «Blueprint path».
+1. En Render: **New → Blueprint**, conectar el repo (cuenta de GitHub `RONALDCRUZ99`) y poner
+   `despliegue/render.yaml` como «Blueprint path» (por defecto busca `render.yaml` en la raíz).
 2. Render construye la imagen y genera `SECRETO_TOKEN`. La salud se revisa en `/api/salud`.
 3. Probar: `https://<servicio>.onrender.com/` → ingresar con los usuarios de
    `CREDENCIALES-DEMO.md`.

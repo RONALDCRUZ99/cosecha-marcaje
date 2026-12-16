@@ -367,7 +367,8 @@ llega a la API ERP simulada en el formato del perfil, reintentando ante caídas 
 - [x] Despliegue preparado sin publicar (decisión 2026-12-15): un solo servicio (el backend sirve
       la web), imagen Docker probada en CI, blueprint de Render. Opciones investigadas en
       `docs/despliegue.md`.
-- [ ] Publicar (cuando se decida el proveedor).
+- [x] Publicado en Render gratuito: https://picklog.onrender.com (blueprint
+      `despliegue/render.yaml`, se despliega solo con cada push a `main`).
 - [x] Tour corto por rol: tarjeta no bloqueante que abre cada pantalla y señala la pieza; se
       ofrece la primera vez y queda en «Ver recorrido» (`?tour=0` lo evita en capturas).
 
