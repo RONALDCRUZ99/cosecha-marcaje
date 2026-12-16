@@ -17,7 +17,8 @@ if (!(await repositorio.resumen()).cargados) {
   await repositorio.reemplazarTodo(
     generarDatosDemo({
       semilla: config.semillaDatos,
-      fechaFin: new Date().toISOString().slice(0, 10),
+      // Fecha local del servidor (TZ), no la de UTC: en Lima, de noche UTC ya es mañana.
+      fechaFin: new Date().toLocaleDateString('en-CA'),
     }),
   )
   console.log('Datos de ejemplo generados.')
