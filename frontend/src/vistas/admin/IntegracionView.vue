@@ -364,7 +364,7 @@ const aristas = computed<Edge[]>(() => {
                 labelBgPadding: [7, 3] as [number, number],
                 labelBgBorderRadius: 999,
                 labelBgStyle: { fill: TINTE[f.estado] },
-                labelStyle: { fill: COLOR[f.estado], fontWeight: 800, fontSize: '11px' },
+                labelStyle: { fill: COLOR[f.estado], fontWeight: 800, fontSize: '12px' },
               }
             : {}),
         })
@@ -389,7 +389,7 @@ const aristas = computed<Edge[]>(() => {
           labelBgPadding: [6, 3] as [number, number],
           labelBgBorderRadius: 999,
           labelBgStyle: { fill: 'var(--fondo-hundido)' },
-          labelStyle: { fill: 'var(--texto)', fontWeight: 700, fontSize: '11px' },
+          labelStyle: { fill: 'var(--texto)', fontWeight: 700, fontSize: '12px' },
         })
       }
     }
@@ -1000,7 +1000,7 @@ function recortar(valor: Record<string, unknown>): string {
 }
 
 .vistas button {
-  min-height: 40px;
+  min-height: var(--toque-min);
   padding: 0 var(--e-4);
   border: 0;
   border-radius: var(--radio-pildora);

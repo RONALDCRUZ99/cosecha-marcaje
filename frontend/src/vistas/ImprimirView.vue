@@ -197,7 +197,7 @@ const imprimir = () => window.print()
 }
 
 .vistas button {
-  min-height: 42px;
+  min-height: var(--toque-min);
   padding: 0 var(--e-4);
   border: 0;
   border-radius: var(--radio-pildora);

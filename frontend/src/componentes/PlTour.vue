@@ -182,8 +182,8 @@ onBeforeUnmount(quitarFoco)
 .tour-cerrar {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: var(--toque-min);
+  height: var(--toque-min);
   border: 0;
   border-radius: var(--radio-pildora);
   background: transparent;

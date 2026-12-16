@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-06T00:04:08.584Z",
+  "generatedAt": "2026-12-16T03:25:47.952Z",
   "title": "Design System: PickLog",
   "extensions": {
     "colorMeta": {
@@ -373,7 +373,7 @@
       {
         "name": "flotante",
         "value": "0 1px 2px rgb(35 31 26 / 0.06), 0 4px 12px rgb(35 31 26 / 0.05)",
-        "purpose": "Solo la barra inferior fija, que flota sobre contenido desplazable."
+        "purpose": "Solo lo que flota fijo sobre contenido desplazable: la barra inferior y la tarjeta del recorrido guiado."
       }
     ],
     "motion": [
@@ -391,6 +391,11 @@
         "name": "salida",
         "value": "cubic-bezier(0.16, 1, 0.3, 1)",
         "purpose": "Relleno de la barra de avance (240 ms)."
+      },
+      {
+        "name": "linea-elegida",
+        "value": "stroke-width 120ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "La línea del mapeador elegida engrosa 1.5 px."
       }
     ],
     "breakpoints": [
@@ -409,6 +414,48 @@
       {
         "name": "panel-apilado",
         "value": "640px"
+      },
+      {
+        "name": "semaforo-2-columnas",
+        "value": "760px"
+      },
+      {
+        "name": "mapeador-editor-lateral",
+        "value": "1100px"
+      }
+    ],
+    "feedback": [
+      {
+        "name": "trabajador",
+        "tonos": "660 Hz 90 ms + 990 Hz 120 ms, seno",
+        "vibrar": [
+          60,
+          40,
+          60
+        ]
+      },
+      {
+        "name": "jaba",
+        "tonos": "1046 Hz 80 ms, seno",
+        "vibrar": [
+          40
+        ]
+      },
+      {
+        "name": "repetida",
+        "tonos": "523 Hz 70 ms ×2, triangular",
+        "vibrar": [
+          30,
+          60,
+          30
+        ]
+      },
+      {
+        "name": "rechazo",
+        "tonos": "196 Hz 320 ms, cuadrada",
+        "vibrar": [
+          250
+        ]
       }
     ]
   },
@@ -516,6 +563,102 @@
       "description": "Una serie en azul de datos, punta de 4 px, etiqueta solo en el máximo y lo destacado (contorno carbón).",
       "html": "<figure class=\"ds-barras\"><svg viewBox=\"0 0 240 120\" role=\"img\" aria-label=\"Jabas por hora\"><line x1=\"0\" x2=\"240\" y1=\"100\" y2=\"100\" stroke=\"#8a7d6b\"/><path class=\"ds-b\" d=\"M8,100 V64 Q8,60 12,60 H28 Q32,60 32,64 V100 Z\"/><path class=\"ds-b\" d=\"M48,100 V36 Q48,32 52,32 H68 Q72,32 72,36 V100 Z\"/><path class=\"ds-b\" d=\"M88,100 V20 Q88,16 92,16 H108 Q112,16 112,20 V100 Z\"/><path class=\"ds-b ds-dest\" d=\"M128,100 V48 Q128,44 132,44 H148 Q152,44 152,48 V100 Z\"/><path class=\"ds-b\" d=\"M168,100 V56 Q168,52 172,52 H188 Q192,52 192,56 V100 Z\"/><path class=\"ds-b\" d=\"M208,100 V76 Q208,72 212,72 H228 Q232,72 232,76 V100 Z\"/><text x=\"100\" y=\"11\" text-anchor=\"middle\">142</text><text x=\"140\" y=\"39\" text-anchor=\"middle\">98</text><text x=\"20\" y=\"116\" text-anchor=\"middle\" class=\"ds-eje\">7h</text><text x=\"140\" y=\"116\" text-anchor=\"middle\" class=\"ds-eje ds-eje-dest\">10h</text></svg></figure>",
       "css": ".ds-barras { font-family: 'Nunito Sans', 'Segoe UI', system-ui, sans-serif; margin: 0; padding: 8px 20px 16px; background: var(--superficie, #fff); } .ds-barras svg { display: block; width: 100%; } .ds-b { fill: var(--dato, #1d679e); transition: opacity 120ms ease-out; } .ds-barras svg:hover .ds-b { opacity: 0.45; } .ds-barras svg .ds-b:hover { opacity: 1; } .ds-dest { stroke: var(--texto, #231f1a); stroke-width: 2; } .ds-barras text { font-size: 9px; font-weight: 800; fill: var(--texto, #231f1a); } .ds-eje { font-weight: 700; fill: var(--texto-2, #50473e); } .ds-eje-dest { fill: var(--texto, #231f1a); font-weight: 800; }"
+    },
+    {
+      "name": "Nodo de esquema (mapeador)",
+      "kind": "custom",
+      "refersTo": "tarjeta",
+      "description": "Tarjeta de 300 px con borde de campo; cabecera en arcilla hundida que es el asa; una fila de 44 px por campo con nombre en mono, tipo en palabras, estado y conector. Marcas de cambio de esquema en tinte.",
+      "html": "<div class=\"ds-nodo\"><div class=\"ds-nodo-cab\"><strong>API de planilla</strong><span>Esquema de ejemplo</span><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"9\" r=\"1\"/><circle cx=\"19\" cy=\"9\" r=\"1\"/><circle cx=\"5\" cy=\"9\" r=\"1\"/><circle cx=\"12\" cy=\"15\" r=\"1\"/><circle cx=\"19\" cy=\"15\" r=\"1\"/><circle cx=\"5\" cy=\"15\" r=\"1\"/></svg></div><ul><li class=\"ds-grupo\">turnos · lista de registros</li><li><button class=\"ds-campo ds-sangria\"><span><span class=\"ds-nombre\">fecha</span><span class=\"ds-tipo\">fecha DD/MM/AAAA</span></span><span class=\"ds-est ds-rep\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m16 3 4 4-4 4\"/><path d=\"M20 7H4\"/><path d=\"m8 21-4-4 4-4\"/><path d=\"M4 17h16\"/></svg>Convertir</span></button><i class=\"ds-con\"></i></li><li><button class=\"ds-campo ds-activo\"><span><span class=\"ds-nombre\">codigo</span><span class=\"ds-tipo\">texto</span></span><span class=\"ds-est ds-okc\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg></span></button><i class=\"ds-con\"></i></li><li><button class=\"ds-campo\"><span><span class=\"ds-nombre\">area</span><span class=\"ds-tipo\">texto</span></span><span class=\"ds-marca ds-cola\">Nuevo</span></button><i class=\"ds-con\"></i></li><li><button class=\"ds-campo ds-fantasma\"><span><span class=\"ds-nombre\">cargo</span><span class=\"ds-tipo\">texto</span></span><span class=\"ds-marca ds-rec\">Ya no existe</span></button><i class=\"ds-con\"></i></li><li><button class=\"ds-campo\"><span><span class=\"ds-nombre\">horas</span><span class=\"ds-tipo\">número</span></span><span class=\"ds-marca ds-rep\">Antes texto</span></button><i class=\"ds-con\"></i></li></ul></div>",
+      "css": ".ds-nodo { font-family: 'Nunito Sans', 'Segoe UI', system-ui, sans-serif; width: 300px; border: 1px solid var(--borde-campo, #8a7d6b); border-radius: 16px; background: var(--superficie, #fff); color: var(--texto, #231f1a); } .ds-nodo-cab { display: grid; grid-template-columns: 1fr auto; padding: 12px 16px; border-bottom: 1px solid var(--borde, #ddcfbc); border-radius: 16px 16px 0 0; background: var(--fondo-hundido, #e8dccb); cursor: grab; } .ds-nodo-cab strong { font-size: 0.9375rem; font-weight: 800; } .ds-nodo-cab span { grid-row: 2; color: var(--texto-2, #50473e); font-size: 0.8125rem; } .ds-nodo-cab svg { grid-row: 1 / 3; align-self: center; width: 18px; height: 18px; color: var(--texto-2, #50473e); } .ds-nodo ul { margin: 0; padding: 4px 0; list-style: none; } .ds-nodo li { position: relative; } .ds-grupo { padding: 8px 16px 4px; font-size: 0.8125rem; font-weight: 800; } .ds-campo { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 44px; padding: 4px 16px; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; } .ds-campo > span:first-child { display: grid; min-width: 0; } .ds-campo:hover { background: var(--fondo, #f2e8dc); } .ds-campo:focus-visible { outline: 2px solid var(--accion, #1f5c34); outline-offset: -2px; } .ds-activo, .ds-activo:hover { background: var(--accion-suave, #e2ece3); } .ds-sangria { padding-left: 32px; } .ds-nombre { font-family: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', monospace; font-size: 0.8125rem; font-weight: 700; } .ds-fantasma .ds-nombre { text-decoration: line-through; color: var(--texto-2, #50473e); } .ds-tipo { color: var(--texto-2, #50473e); font-size: 0.75rem; font-weight: 600; } .ds-est, .ds-marca { display: inline-flex; flex: none; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 800; } .ds-est svg { width: 14px; height: 14px; } .ds-okc { padding: 2px; color: var(--ok, #2f4a0c); } .ds-rep { background: var(--repetida-fondo, #faefcf); color: var(--repetida, #5c4300); } .ds-rec { background: var(--rechazo-fondo, #f6dfd8); color: var(--rechazo, #7a2616); } .ds-cola { background: var(--cola-fondo, #e8dccb); color: var(--cola, #4a4239); } .ds-con { position: absolute; top: 50%; right: -7px; width: 12px; height: 12px; margin-top: -6px; border: 2px solid var(--superficie, #fff); border-radius: 50%; background: var(--borde-campo, #8a7d6b); }"
+    },
+    {
+      "name": "Líneas del mapeador",
+      "kind": "custom",
+      "refersTo": "estado-ok",
+      "description": "Semáforo de relaciones: color del estado, 2 px si es compatible y 3 px si no, chip con tinte en toda línea no compatible; la sugerencia es punteada en carbón medio con chip «sugerida».",
+      "html": "<svg class=\"ds-lineas\" viewBox=\"0 0 320 168\" role=\"img\" aria-label=\"Líneas del mapeador\"><path d=\"M10,20 C160,20 160,30 310,30\" stroke=\"#2f4a0c\" stroke-width=\"2\" fill=\"none\"/><path d=\"M10,62 C160,62 160,70 310,70\" stroke=\"#5c4300\" stroke-width=\"3\" fill=\"none\"/><rect x=\"118\" y=\"55\" width=\"86\" height=\"20\" rx=\"10\" fill=\"#faefcf\"/><text x=\"161\" y=\"69\" text-anchor=\"middle\" fill=\"#5c4300\">fecha → ISO</text><path d=\"M10,104 C160,104 160,110 310,110\" stroke=\"#7a2616\" stroke-width=\"3\" fill=\"none\"/><rect x=\"128\" y=\"97\" width=\"64\" height=\"20\" rx=\"10\" fill=\"#f6dfd8\"/><text x=\"160\" y=\"111\" text-anchor=\"middle\" fill=\"#7a2616\">no calza</text><path d=\"M10,146 C160,146 160,150 310,150\" stroke=\"#50473e\" stroke-width=\"1.5\" stroke-dasharray=\"6 5\" fill=\"none\"/><rect x=\"128\" y=\"138\" width=\"64\" height=\"20\" rx=\"10\" fill=\"#e8dccb\"/><text x=\"160\" y=\"152\" text-anchor=\"middle\" fill=\"#231f1a\" font-weight=\"700\">sugerida</text></svg>",
+      "css": ".ds-lineas { font-family: 'Nunito Sans', 'Segoe UI', system-ui, sans-serif; display: block; width: 100%; max-width: 420px; background: var(--fondo, #f2e8dc); border-radius: 16px; } .ds-lineas text { font-size: 11px; font-weight: 800; } .ds-lineas path { transition: stroke-width 120ms cubic-bezier(0.16, 1, 0.3, 1); cursor: pointer; } .ds-lineas path:hover { stroke-width: 4.5; }"
+    },
+    {
+      "name": "Segmentado Lienzo / Lista",
+      "kind": "custom",
+      "refersTo": "pestana",
+      "description": "Alterna las dos vistas del mapeador; píldora en arcilla hundida, la opción activa es una placa blanca con anillo. aria-pressed.",
+      "html": "<div class=\"ds-seg\" role=\"group\" aria-label=\"Vista\"><button type=\"button\" aria-pressed=\"true\">Lienzo</button><button type=\"button\" aria-pressed=\"false\">Lista</button></div>",
+      "css": ".ds-seg { font-family: 'Nunito Sans', 'Segoe UI', system-ui, sans-serif; display: inline-flex; padding: 3px; border-radius: 999px; background: var(--fondo-hundido, #e8dccb); } .ds-seg button { min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; color: var(--texto, #231f1a); font: inherit; font-size: 0.9375rem; font-weight: 700; cursor: pointer; } .ds-seg button[aria-pressed='true'] { background: var(--superficie, #fff); box-shadow: 0 0 0 1px var(--borde-campo, #8a7d6b); } .ds-seg button:focus-visible { outline: 2px solid var(--accion, #1f5c34); outline-offset: 2px; }"
+    },
+    {
+      "name": "Franja de semáforo",
+      "kind": "card",
+      "refersTo": "franja-cifras",
+      "description": "Cuatro cifras del mapeo con divisores de 1 px; dos columnas bajo 760 px.",
+      "html": "<dl class=\"ds-semaforo\"><div><dt>Compatibles</dt><dd>14</dd></div><div><dt>Requieren conversión</dt><dd>3</dd></div><div><dt>No calzan</dt><dd>1</dd></div><div><dt>Sin relación</dt><dd>2</dd></div></dl>",
+      "css": ".ds-semaforo { font-family: 'Nunito Sans', 'Segoe UI', system-ui, sans-serif; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; background: var(--superficie, #fff); border-top: 1px solid var(--borde, #ddcfbc); border-bottom: 1px solid var(--borde, #ddcfbc); } .ds-semaforo div { padding: 12px 16px; } .ds-semaforo div + div { border-left: 1px solid var(--borde, #ddcfbc); } .ds-semaforo dt { color: var(--texto-2, #50473e); font-size: 0.8125rem; font-weight: 800; } .ds-semaforo dd { margin: 0; font-size: 1.375rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--texto, #231f1a); }"
+    },
+    {
+      "name": "Tabla que se desliza",
+      "kind": "custom",
+      "refersTo": "bloque",
+      "description": "Vista previa ancha: celdas de una línea, se desliza en horizontal y lo dice con una pista visible.",
+      "html": "<div class=\"ds-desliza\"><p class=\"ds-pista\">Desliza la tabla a la derecha para ver todas las columnas.</p><div class=\"ds-scroll\"><table><thead><tr><th>Registro</th><th>Resultado</th><th class=\"ds-m\">IdCodigoTrabajador</th><th class=\"ds-m\">FechaLabor</th><th class=\"ds-m\">CentroCosto</th></tr></thead><tbody><tr><td>1</td><td>Listo</td><td class=\"ds-m\">43084961</td><td class=\"ds-m\">2026-12-05</td><td class=\"ds-m\">COS-101</td></tr></tbody></table></div></div>",
+      "css": ".ds-desliza { font-family: 'Nunito Sans', 'Segoe UI', system-ui, sans-serif; background: var(--superficie, #fff); border: 1px solid var(--borde, #ddcfbc); border-radius: 22px; overflow: hidden; padding-top: 12px; } .ds-pista { margin: 0; padding: 0 16px 8px; color: var(--texto-2, #50473e); font-size: 0.8125rem; font-weight: 600; } .ds-scroll { overflow-x: auto; } .ds-desliza table { border-collapse: collapse; font-size: 0.9375rem; font-variant-numeric: tabular-nums; } .ds-desliza th, .ds-desliza td { padding: 8px 16px; border-bottom: 1px solid var(--borde, #ddcfbc); white-space: nowrap; text-align: left; } .ds-desliza th { color: var(--texto-2, #50473e); font-size: 0.8125rem; font-weight: 800; } .ds-m { font-family: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', monospace; }"
+    },
+    {
+      "name": "Estados con ícono propio",
+      "kind": "chip",
+      "refersTo": "estado-cola",
+      "description": "PlEstado fuera de las lecturas: envío (En el equipo, Enviado, Rechazado), «Sin horas» con reloj, y en el mapeo convertir con flechas y «sin relación» con guion.",
+      "html": "<div class=\"ds-fila-chips\"><span class=\"ds-chip ds-cola\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 13v8\"/><path d=\"M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2\"/><path d=\"m8 17 4-4 4 4\"/></svg>En el equipo</span><span class=\"ds-chip ds-ok\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg>Enviado</span><span class=\"ds-chip ds-rec\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m4.9 4.9 14.2 14.2\"/></svg>Rechazado</span><span class=\"ds-chip ds-cola\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/></svg>Sin horas</span><span class=\"ds-chip ds-rep\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m16 3 4 4-4 4\"/><path d=\"M20 7H4\"/><path d=\"m8 21-4-4 4-4\"/><path d=\"M4 17h16\"/></svg>Requiere conversión</span><span class=\"ds-chip ds-cola\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/></svg>Sin relación</span></div>",
+      "css": ".ds-fila-chips { font-family: 'Nunito Sans', 'Segoe UI', system-ui, sans-serif; display: flex; flex-wrap: wrap; gap: 8px; } .ds-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 8px; border-radius: 999px; font-size: 0.8125rem; font-weight: 800; white-space: nowrap; } .ds-chip svg { width: 16px; height: 16px; } .ds-ok { background: var(--ok-fondo, #e8f0d2); color: var(--ok, #2f4a0c); } .ds-rep { background: var(--repetida-fondo, #faefcf); color: var(--repetida, #5c4300); } .ds-rec { background: var(--rechazo-fondo, #f6dfd8); color: var(--rechazo, #7a2616); } .ds-cola { background: var(--cola-fondo, #e8dccb); color: var(--cola, #4a4239); }"
+    },
+    {
+      "name": "Franja de pasos (inicio de labor)",
+      "kind": "nav",
+      "refersTo": "pestana",
+      "description": "Cinco pasos tocables sobre arcilla hundida, carbón también en los inactivos; el actual es placa blanca con anillo de 1 px.",
+      "html": "<ol class=\"ds-ruta\"><li><button class=\"ds-paso\"><span class=\"ds-pe\">Fundo</span><span class=\"ds-pv\">Las Palmeras</span></button></li><li><button class=\"ds-paso\"><span class=\"ds-pe\">Lote</span><span class=\"ds-pv\">Lote 101</span></button></li><li><button class=\"ds-paso ds-actual\" aria-current=\"step\"><span class=\"ds-pe\">Centro</span><span class=\"ds-pv ds-m\">—</span></button></li><li><button class=\"ds-paso\" disabled><span class=\"ds-pe\">Actividad</span><span class=\"ds-pv\">—</span></button></li><li><button class=\"ds-paso\" disabled><span class=\"ds-pe\">Labor</span><span class=\"ds-pv\">—</span></button></li></ol>",
+      "css": ".ds-ruta { font-family: 'Nunito Sans', 'Segoe UI', system-ui, sans-serif; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; margin: 0; padding: 3px; list-style: none; border-radius: 16px; background: var(--fondo-hundido, #e8dccb); max-width: 390px; } .ds-paso { display: grid; gap: 1px; width: 100%; min-height: 52px; padding: 4px 5px; border: 0; border-radius: 13px; background: transparent; color: var(--texto, #231f1a); font: inherit; text-align: left; cursor: pointer; } .ds-paso:disabled { cursor: default; } .ds-actual { background: var(--superficie, #fff); box-shadow: 0 0 0 1px var(--borde-campo, #8a7d6b); } .ds-paso:focus-visible { outline: 3px solid var(--accion, #1f5c34); outline-offset: 1px; } .ds-pe { overflow: hidden; font-size: 0.75rem; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; } .ds-pv { overflow: hidden; font-size: 0.8125rem; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; } .ds-m { font-family: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', monospace; }"
+    },
+    {
+      "name": "Visor de cámara",
+      "kind": "custom",
+      "refersTo": "tarjeta",
+      "description": "Visor 4:3 dentro de la pantalla, sin modal; la mira es solo un contorno blanco, sin oscurecer la imagen.",
+      "html": "<div class=\"ds-camara\"><div class=\"ds-visor\"><span class=\"ds-mira\"></span></div><div class=\"ds-pie\"><p>Apunte al código del fotocheck o de la jaba.</p></div></div>",
+      "css": ".ds-camara { font-family: 'Nunito Sans', 'Segoe UI', system-ui, sans-serif; overflow: hidden; max-width: 360px; border: 1px solid var(--borde, #ddcfbc); border-radius: 22px; background: var(--superficie, #fff); } .ds-visor { position: relative; aspect-ratio: 4 / 3; background: var(--texto, #231f1a); } .ds-mira { position: absolute; inset: 18% 22%; border: 3px solid var(--texto-inverso, #fff); border-radius: 16px; } .ds-pie { padding: 12px 16px; } .ds-pie p { margin: 0; color: var(--texto-2, #50473e); font-size: 0.9375rem; font-weight: 700; }"
+    },
+    {
+      "name": "Deshacer que nombra la jaba",
+      "kind": "button",
+      "refersTo": "boton-texto",
+      "description": "Botón de texto con el SKU en mono; solo aparece si la jaba es del trabajador en pantalla.",
+      "html": "<button class=\"ds-deshacer\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 0 11H11\"/></svg><span>Deshacer <span class=\"ds-m\">J-600304</span></span></button>",
+      "css": ".ds-deshacer { font-family: 'Nunito Sans', 'Segoe UI', system-ui, sans-serif; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: var(--accion, #1f5c34); font-size: 1.0625rem; font-weight: 700; cursor: pointer; transition: transform 120ms cubic-bezier(0.34,1.56,0.64,1), background-color 120ms ease-out; } .ds-deshacer svg { width: 22px; height: 22px; } .ds-deshacer:hover { background: var(--accion-suave, #e2ece3); } .ds-deshacer:active { transform: scale(0.97); } .ds-deshacer:focus-visible { outline: 3px solid var(--accion, #1f5c34); outline-offset: 3px; } .ds-m { font-family: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', monospace; }"
+    },
+    {
+      "name": "Interruptor",
+      "kind": "input",
+      "refersTo": "campo-texto",
+      "description": "Fila de 56 px con título y explicación; pista de 52 × 32 px en arcilla hundida con anillo, se llena de verde de acción al encender.",
+      "html": "<label class=\"ds-int\"><span><strong>Escáner del equipo</strong><small>Recibe los códigos por intent de Android.</small></span><input type=\"checkbox\" checked /></label>",
+      "css": ".ds-int { font-family: 'Nunito Sans', 'Segoe UI', system-ui, sans-serif; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; max-width: 420px; padding-top: 12px; border-top: 1px solid var(--borde, #ddcfbc); cursor: pointer; color: var(--texto, #231f1a); } .ds-int > span { display: grid; gap: 2px; } .ds-int small { color: var(--texto-2, #50473e); font-size: 0.8125rem; font-weight: 600; } .ds-int input { position: relative; flex: none; width: 52px; height: 32px; margin: 0; border-radius: 999px; background: var(--fondo-hundido, #e8dccb); box-shadow: inset 0 0 0 1px var(--borde-campo, #8a7d6b); appearance: none; cursor: pointer; transition: background-color 120ms ease-out; } .ds-int input::after { content: ''; position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%; background: var(--superficie, #fff); box-shadow: 0 0 0 1px var(--borde-campo, #8a7d6b); transition: transform 120ms cubic-bezier(0.34,1.56,0.64,1); } .ds-int input:checked { background: var(--accion, #1f5c34); box-shadow: none; } .ds-int input:checked::after { box-shadow: none; transform: translateX(20px); } .ds-int input:focus-visible { outline: 3px solid var(--accion, #1f5c34); outline-offset: 2px; }"
+    },
+    {
+      "name": "Fotocheck CR80 (impresión)",
+      "kind": "card",
+      "refersTo": "tarjeta",
+      "description": "Hoja de impresión: credencial de 86 × 54 mm fija, QR de 30 mm (corrección M), borde de corte punteado y rótulo de demostración.",
+      "html": "<div class=\"ds-cr80\"><div><p class=\"ds-cr-n\">Ana Quispe</p><p class=\"ds-cr-d ds-m\">DNI 43084961</p><p class=\"ds-demo\">Demostración · datos sintéticos</p></div><div class=\"ds-qr\" aria-label=\"Código QR\"></div></div>",
+      "css": ".ds-cr80 { font-family: 'Nunito Sans', 'Segoe UI', system-ui, sans-serif; box-sizing: border-box; display: grid; grid-template-columns: 1fr 30mm; gap: 3mm; width: 86mm; height: 54mm; padding: 4mm; border: 1px dashed var(--borde-campo, #8a7d6b); border-radius: 3mm; background: #fff; color: var(--texto, #231f1a); } .ds-cr80 p { margin: 0; } .ds-cr-n { font-size: 14pt; font-weight: 800; } .ds-cr-d { font-size: 11pt; } .ds-demo { margin-top: 2mm; font-size: 7pt; color: var(--texto-2, #50473e); } .ds-qr { width: 30mm; height: 30mm; align-self: center; background: repeating-conic-gradient(var(--texto, #231f1a) 0 25%, #fff 0 50%) 0 0 / 3mm 3mm; } .ds-m { font-family: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', monospace; }"
+    },
+    {
+      "name": "Recorrido guiado",
+      "kind": "custom",
+      "refersTo": "tarjeta",
+      "description": "Tarjeta fija no modal (abajo a la derecha; sobre la barra inferior en celular) con la sombra flotante; la pieza señalada recibe el anillo .tour-foco (3 px verde de acción, separado 4 px).",
+      "html": "<div class=\"ds-tour-demo\"><button class=\"ds-tour-foco\">Escanear</button><section class=\"ds-tour\" aria-label=\"Recorrido\"><div class=\"ds-tour-cab\"><p>Paso 2 de 5</p><button class=\"ds-tour-x\" aria-label=\"Cerrar recorrido\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg></button></div><h2>Escanee el fotocheck</h2><p class=\"ds-tour-t\">El botón lee el fotocheck y luego cada jaba del trabajador.</p><div class=\"ds-tour-acc\"><button class=\"ds-tb ds-tb-texto\">Anterior</button><button class=\"ds-tb\">Siguiente<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></button></div></section></div>",
+      "css": ".ds-tour-demo { font-family: 'Nunito Sans', 'Segoe UI', system-ui, sans-serif; display: grid; gap: 24px; justify-items: start; } .ds-tour-foco { min-height: 48px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--accion, #1f5c34); color: #fff; font: inherit; font-weight: 800; outline: 3px solid var(--accion, #1f5c34); outline-offset: 4px; } .ds-tour { display: grid; gap: 8px; width: min(24rem, 100%); padding: 16px 20px; border: 1px solid var(--borde-campo, #8a7d6b); border-radius: 22px; background: var(--superficie, #fff); box-shadow: 0 1px 2px rgb(35 31 26 / 0.06), 0 4px 12px rgb(35 31 26 / 0.05); color: var(--texto, #231f1a); animation: ds-tour-paso 120ms cubic-bezier(0.34,1.56,0.64,1); } .ds-tour-cab { display: flex; align-items: center; justify-content: space-between; } .ds-tour-cab p { margin: 0; color: var(--texto-2, #50473e); font-size: 0.8125rem; font-weight: 800; } .ds-tour h2 { margin: 0; font-size: 1.0625rem; font-weight: 800; } .ds-tour-t { margin: 0; font-size: 0.9375rem; font-weight: 600; line-height: 1.45; } .ds-tour-acc { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; } .ds-tb { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--accion, #1f5c34); color: var(--texto-inverso, #fff); font: inherit; font-weight: 800; cursor: pointer; } .ds-tb-texto { background: transparent; color: var(--accion, #1f5c34); } .ds-tb svg, .ds-tour-x svg { width: 18px; height: 18px; } .ds-tour-x { display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 999px; background: transparent; color: var(--texto-2, #50473e); cursor: pointer; } .ds-tb:focus-visible, .ds-tour-x:focus-visible { outline: 3px solid var(--accion, #1f5c34); outline-offset: 2px; } @keyframes ds-tour-paso { from { translate: 0 6px; } }"
     }
   ],
   "narrative": {
