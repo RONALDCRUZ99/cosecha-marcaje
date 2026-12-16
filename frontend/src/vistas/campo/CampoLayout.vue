@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted } from 'vue'
-import { RouterLink, RouterView } from 'vue-router'
+import { RouterLink, RouterView, useRoute } from 'vue-router'
+import PlTour from '@/componentes/PlTour.vue'
+import { useTour } from '@/stores/tour'
 import { useJornada } from '@/stores/jornada'
 import { ClipboardList, Clock3, ScanLine, ChartColumn } from 'lucide-vue-next'
 
@@ -14,7 +16,12 @@ const pestanas = [
 // La jornada se envía sola: al abrir, cada minuto si queda algo y al volver la señal.
 const jornada = useJornada()
 let reloj: ReturnType<typeof setInterval> | undefined
+// El recorrido se ofrece solo la primera vez (?tour=0 lo evita, p. ej. en capturas).
+const tour = useTour()
+const ruta = useRoute()
+
 onMounted(() => {
+  if (!tour.activo && !tour.visto('campo') && ruta.query.tour !== '0') tour.iniciar('campo')
   jornada.revisarDia()
   jornada.programarEnvio(1000)
   reloj = setInterval(() => {
@@ -30,6 +37,7 @@ onBeforeUnmount(() => clearInterval(reloj))
     <div class="contenido">
       <RouterView />
     </div>
+    <PlTour />
     <nav class="barra" aria-label="Secciones de campo">
       <RouterLink
         v-for="p in pestanas"

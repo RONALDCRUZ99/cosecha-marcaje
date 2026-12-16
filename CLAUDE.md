@@ -46,7 +46,8 @@ npx vitest run -t "redondea"               # una prueba por nombre
   Atajos solo de desarrollo (capturas y pruebas): `?demo=campo` o `?demo=admin` inicia
   sesión con el usuario demo; en el marcaje, `?lugar=demo` elige el primer lugar de trabajo
   y `?pasos=N` avanza N lecturas del simulador; en Integración, `?perfil=…&campo=…` abre un
-  perfil con un campo elegido. `DEVTOOLS=0` desactiva Vue DevTools.
+  perfil con un campo elegido; `?tour=0` no ofrece el recorrido. `DEVTOOLS=0` desactiva Vue
+  DevTools.
 - `backend/`: `npm run dev` (servidor con recarga), `npm run build`.
 - **npm en esta máquina**: la red corta descargas (`ECONNRESET`). Si `npm install` falla o
   se cuelga, usar `npm install --prefer-offline --maxsockets=3 --fetch-retries=10

@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
-import { ChevronRight, ScanLine } from 'lucide-vue-next'
+import { ChevronRight, Compass, ScanLine } from 'lucide-vue-next'
+import { useTour } from '@/stores/tour'
 import { secciones } from './navegacion'
 
 const resto = secciones.filter((s) => !s.principal)
+const tour = useTour()
 </script>
 
 <template>
@@ -23,6 +25,13 @@ const resto = secciones.filter((s) => !s.principal)
           <span>Abrir interfaz de campo</span>
           <ChevronRight class="flecha" aria-hidden="true" :stroke-width="2" />
         </RouterLink>
+      </li>
+      <li>
+        <button type="button" class="fila fila-boton" @click="tour.iniciar('admin')">
+          <Compass aria-hidden="true" :stroke-width="2" />
+          <span>Ver recorrido de la demo</span>
+          <ChevronRight class="flecha" aria-hidden="true" :stroke-width="2" />
+        </button>
       </li>
     </ul>
   </section>
@@ -64,5 +73,14 @@ h1 {
 }
 .flecha {
   width: 20px;
+}
+
+.fila-boton {
+  width: 100%;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 </style>

@@ -368,7 +368,8 @@ llega a la API ERP simulada en el formato del perfil, reintentando ante caídas 
       la web), imagen Docker probada en CI, blueprint de Render. Opciones investigadas en
       `docs/despliegue.md`.
 - [ ] Publicar (cuando se decida el proveedor).
-- [ ] Tour corto por rol.
+- [x] Tour corto por rol: tarjeta no bloqueante que abre cada pantalla y señala la pieza; se
+      ofrece la primera vez y queda en «Ver recorrido» (`?tour=0` lo evita en capturas).
 
 ### Fase 11 — APK Android
 - [ ] Capacitor; abre en la interfaz de campo con el usuario `campo.demo`.

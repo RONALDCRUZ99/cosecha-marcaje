@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
-import { Ellipsis, LogOut, ScanLine } from 'lucide-vue-next'
+import { Compass, Ellipsis, LogOut, ScanLine } from 'lucide-vue-next'
 import PlMarca from '@/componentes/PlMarca.vue'
+import PlTour from '@/componentes/PlTour.vue'
 import '@/estilos/panel.css'
 import { useSesion } from '@/stores/sesion'
+import { useTour } from '@/stores/tour'
 import { secciones } from './navegacion'
 
 const sesion = useSesion()
@@ -20,7 +22,14 @@ const iniciales = computed(() => {
 })
 const enMas = computed(() => secciones.some((s) => !s.principal && s.nombre === ruta.name))
 
+// El recorrido se ofrece solo la primera vez (?tour=0 lo evita, p. ej. en capturas).
+const tour = useTour()
+onMounted(() => {
+  if (!tour.activo && !tour.visto('admin') && ruta.query.tour !== '0') tour.iniciar('admin')
+})
+
 function salir() {
+  tour.terminar()
   sesion.salir()
   router.replace({ name: 'ingreso' })
 }
@@ -45,6 +54,10 @@ function salir() {
         </RouterLink>
       </nav>
       <div class="riel-pie">
+        <button type="button" class="riel-item riel-boton" @click="tour.iniciar('admin')">
+          <Compass aria-hidden="true" :stroke-width="2" />
+          Ver recorrido
+        </button>
         <RouterLink :to="{ name: 'marcar' }" class="riel-item">
           <ScanLine aria-hidden="true" :stroke-width="2" />
           Abrir interfaz de campo
@@ -72,6 +85,8 @@ function salir() {
     <main class="principal">
       <RouterView />
     </main>
+
+    <PlTour />
 
     <nav class="barra" aria-label="Secciones">
       <RouterLink
@@ -274,5 +289,14 @@ function salir() {
   .principal {
     padding: var(--e-8) var(--e-8) var(--e-10);
   }
+}
+
+.riel-boton {
+  width: 100%;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 </style>

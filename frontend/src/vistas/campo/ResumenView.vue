@@ -8,6 +8,7 @@ import { computed } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import {
   ChevronRight,
+  Compass,
   Clock3,
   CircleAlert,
   CircleCheck,
@@ -22,6 +23,7 @@ import PlBoton from '@/componentes/PlBoton.vue'
 import PlEstado from '@/componentes/PlEstado.vue'
 import { useJornada } from '@/stores/jornada'
 import { useSesion } from '@/stores/sesion'
+import { useTour } from '@/stores/tour'
 import { fecha as fmtFecha, fechaHora } from '@/utilidades/formato'
 import { nombreLegible } from '@/utilidades/nombres'
 import '@/estilos/campo.css'
@@ -29,6 +31,7 @@ import '@/estilos/campo.css'
 const j = useJornada()
 const sesion = useSesion()
 const router = useRouter()
+const tour = useTour()
 
 const MOTIVOS: Record<string, string> = {
   'sku-ya-registrado': 'Esa etiqueta ya estaba registrada en el servidor',
@@ -156,6 +159,11 @@ function salir() {
         <span>Fotochecks y etiquetas de prueba</span>
         <ChevronRight aria-hidden="true" />
       </RouterLink>
+      <button type="button" @click="tour.iniciar('campo')">
+        <Compass aria-hidden="true" />
+        <span>Ver recorrido de la demo</span>
+        <ChevronRight aria-hidden="true" />
+      </button>
       <button type="button" @click="salir">
         <LogOut aria-hidden="true" />
         <span>Cerrar sesión</span>
@@ -271,7 +279,7 @@ function salir() {
   cursor: pointer;
 }
 
-.enlaces button {
+.enlaces button:last-child {
   border-bottom: 0;
 }
 
