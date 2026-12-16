@@ -29,7 +29,7 @@ El plan por fases y las decisiones están en `docs/PLAN.md` (marcar casillas al 
 - `docs/` — plan y documentos para compartir. Cualquier otra cosa que no sea frontend ni
   backend va en su propia carpeta de raíz, nunca suelta en la raíz.
 - `Logos/` — logos de PickLog (marca).
-- En la raíz solo: `README.md`, `CLAUDE.md`, `CREDENCIALES-DEMO.md`, `PRODUCT.md` y
+- En la raíz solo: `README.md`, `LICENSE` (MIT), `CLAUDE.md`, `CREDENCIALES-DEMO.md`, `PRODUCT.md` y
   `DESIGN.md` (contexto de producto y diseño que lee Impeccable), `.impeccable/`, `.github/`,
   `.claude/` (skills del proyecto), `.gitignore`, `.gitattributes`, `.editorconfig`, `.vscode/`.
 

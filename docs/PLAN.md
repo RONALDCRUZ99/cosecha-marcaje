@@ -389,11 +389,14 @@ llega a la API ERP simulada en el formato del perfil, reintentando ante caídas 
 **Listo cuando**: el APK se instala y marca en un celular, una PDA y con un escáner Bluetooth.
 
 ### Fase 12 — Cierre
-- [ ] README final (problema, decisiones, diagrama, cómo correrlo), licencia MIT, revisión
-      clean room.
-- [ ] Capturas y video del flujo: marcar en el APK → verlo en el admin → conciliar →
-      pre-planilla → envío al ERP.
-- [ ] Sección "Cómo escala"; repo público; enlaces en el caso `cosecha-registro-campo`.
+- [x] README final (problema, decisiones, diagrama, cómo correrlo), licencia MIT, revisión
+      clean room (archivos e historial de git: sin nombres de sistemas reales ni secretos).
+- [x] Capturas en `docs/capturas/` (usadas en el README).
+- [ ] Video del flujo: marcar en el APK → verlo en el admin → conciliar → pre-planilla →
+      envío al ERP (grabarlo en un celular real).
+- [x] Sección «Cómo escala» (en el README).
+- [ ] Repo público (confirmarlo: publica también el historial y la Release con el APK).
+- [ ] Enlaces en el caso `cosecha-registro-campo` del CMS del portafolio.
 - [ ] Material para la página de producto (ver `docs/propuesta-pagina-producto.md`).
 
 ---

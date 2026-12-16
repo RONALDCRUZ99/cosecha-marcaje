@@ -1,79 +1,153 @@
-# PickLog — marcaje de cosecha por jabas y pre-planilla (demo configurable)
+# PickLog — registro de cosecha por jabas, de la cuadrilla al ERP
 
 ![PickLog](Logos/picklog-logotipo.svg)
 
-> Demo 01 de la suite **Soluciones para agroindustrias** del portafolio [rcruzh.com](https://rcruzh.com).
-> **Clean room**: se construye desde cero con datos de ejemplo. Ver `../INSTRUCCIONES.md`.
+[![CI](https://github.com/RONALDCRUZ99/cosecha-marcaje/actions/workflows/ci.yml/badge.svg)](https://github.com/RONALDCRUZ99/cosecha-marcaje/actions/workflows/ci.yml)
+
+> Demo 01 de la suite **Soluciones para agroindustrias** del portafolio
+> [rcruzh.com](https://rcruzh.com). Hecha desde cero con **datos sintéticos** (clean room).
 
 | | |
 |---|---|
-| Caso del portafolio que respalda | `cosecha-registro-campo` |
-| Tipo | **Demo interactiva sin base de datos** (tipo mockup funcional): todo corre en el navegador |
-| Alcance de labor | **Solo cosecha** (otras labores quedan fuera) |
-| Stack propuesto | Vue 3 + Vite + TypeScript · estado local (localStorage) · exportación CSV/Excel/PDF · PWA · Vercel (sitio estático) · **Capacitor → APK Android** (compilado en GitHub Actions) |
-| Datos | 100 % de ejemplo, editables desde la pantalla de configuración |
+| **Demo web** | **https://picklog.onrender.com** (plan gratuito: si estaba dormida, el primer acceso tarda ~1 min) |
+| **APK de campo** | [Releases](https://github.com/RONALDCRUZ99/cosecha-marcaje/releases) (Android; firmado con clave de depuración, es una demo) |
+| **Usuarios demo** | `admin.demo` / `demo2026` (panel) · `campo.demo` / `demo2026` (campo) — ver [`CREDENCIALES-DEMO.md`](CREDENCIALES-DEMO.md) |
 
-## Idea
-Mostrar cómo funcionaría un sistema real de **marcaje de cosecha por jabas que alimenta la
-planilla**, sin depender de un ERP ni de una base de datos: todo es **configurable** y las
-"consultas a otros sistemas" están **simuladas** detrás de una interfaz (adaptador). En un
-sistema real, ese adaptador se reemplaza por la conexión al ERP o a RR.HH., sin tocar el resto.
+## El problema
 
-## Flujo de la demo
+En la cosecha a destajo, cada jaba es dinero para el trabajador y costo para la empresa. Hoy
+es común que el conteo se anote en papel o en hojas sueltas, que la oficina lo digite otra vez
+para la planilla y que el parte del encargado no cuadre con lo que realmente salió del campo.
+Además, cada empresa tiene su propio sistema de planilla y su propio ERP, con nombres de campo y
+formatos distintos: las soluciones de tareo suelen pedir que la empresa se adapte a ellas.
+
+## Lo que hace PickLog
+
+- **Campo (APK o web móvil):** el encargado elige dónde trabaja la cuadrilla (fundo → lote →
+  centro de costo → actividad → labor) y, en una sola pantalla, escanea el **fotocheck** del
+  trabajador y luego las **etiquetas de sus jabas**. Cada jaba lleva su SKU en ambos lados y
+  cuenta una sola vez. Funciona **sin señal**: todo se guarda en el equipo y se envía solo.
+  Lee con la **cámara**, con **PDAs** (por intent configurable) y con **escáneres USB o
+  Bluetooth** de cualquier marca.
+- **Administración (web responsive):** tablero del día, **conciliación** del parte del
+  encargado contra lo escaneado, **pre-planilla referencial** (destajo, jornal y mixto),
+  envío al ERP, trabajadores, configuración y bitácora.
+- **Integración por configuración, no por código:** un **mapeador visual** (estilo vista de
+  modelo de Power BI) une los campos de la API de planilla y del ERP con los de PickLog, valida
+  los tipos y avisa cuando la API cambia. Se configura una vez, sin programar.
+
+| Tablero del día | Mapeador: la API cambió y se corrige sin código |
+|---|---|
+| ![Tablero](docs/capturas/admin-tablero.png) | ![Mapeador](docs/capturas/admin-mapeador.png) |
+
+| Inicio de labor | Marcaje en una sola ventana |
+|---|---|
+| <img src="docs/capturas/campo-inicio.png" alt="Inicio de labor" width="300"> | <img src="docs/capturas/campo-marcaje.png" alt="Marcaje" width="300"> |
+
+> La pre-planilla es un **cálculo referencial**: no aplica reglas legales de planilla
+> (beneficios, descuentos, regímenes). La pantalla lo dice.
+
+## Cómo funciona
+
+```mermaid
+flowchart LR
+  subgraph Empresa["Sistemas de la empresa (simulados en la demo)"]
+    P["API de planilla<br/>campos y códigos propios"]
+    E["API del ERP<br/>contrato JSON Schema"]
+  end
+  subgraph PickLog
+    B["Backend Node + Hono<br/>sin base de datos"]
+    M["Motor de mapeo<br/>perfiles con huella del esquema"]
+  end
+  C["Campo: APK / web móvil<br/>cola sin conexión"]
+  A["Administración: web"]
+
+  P -- "homologar y filtrar<br/>a cosecha" --> M --> B
+  C -- "lotes idempotentes" --> B
+  A <--> B
+  B -- "reporte → perfil de salida<br/>clave de idempotencia" --> E
 ```
-1 Configurar ─▶ 2 Consultar trabajadores activos ─▶ 3 Marcaje de jabas ─▶ 4 Horas trabajadas
-      ─▶ 5 Parte diario + conciliación ─▶ [Enviar a reporte] ─▶ 6 Pre-planilla de cosecha
+
+- El backend es un **intermediario**: consume la API de planilla, filtra al personal de
+  cosecha, homologa con un perfil de mapeo, recibe lo del campo y envía cada reporte al ERP en
+  el formato que este publica. En la demo, las dos APIs externas viven en el mismo servidor
+  pero se consumen **por HTTP**, con su propia autenticación, latencia y caídas simuladas.
+- **Sin motor de base de datos:** el estado de trabajo son archivos JSON en el servidor y la
+  jornada del encargado vive en su equipo.
+- **Nada se duplica:** un lote del campo que no recibió respuesta se reenvía idéntico; el
+  envío al ERP lleva una clave única y un reintento se reconoce como tal.
+
+## Decisiones principales
+
+- **Configuración antes que código:** ningún nombre de campo externo está escrito en el
+  código; todo pasa por perfiles de mapeo con validación de tipos, conversiones y
+  equivalencias de valores (p. ej. `A → activo`).
+- **Una sola interfaz de lectura (`lectorCodigos`)** con fuentes intercambiables: el motor
+  del marcaje no sabe si la lectura vino de la cámara, de una PDA o de un escáner.
+- **Montos en céntimos enteros** y horas en minutos enteros: sin errores de coma flotante.
+- **Diseño para el campo:** contraste alto, botones de 48–56 px, una tarea por pantalla, sin
+  ventanas que interrumpan el escaneo, sonido y vibración por tipo de lectura. Sistema de
+  diseño en [`DESIGN.md`](DESIGN.md).
+
+El plan por fases y todas las decisiones están en [`docs/PLAN.md`](docs/PLAN.md).
+
+## Cómo escala
+
+La demo registra **solo cosecha** y una empresa; lo siguiente se cuenta, no está implementado:
+
+- **Otras labores** (poda, raleo, riego): el modelo ya separa actividad y labor; cambia la
+  unidad de medida (jaba, planta, hora) y la forma de pago.
+- **Una base de datos real:** el almacén está detrás de una interfaz (`Almacen`); cambiar
+  archivos JSON por PostgreSQL es un adaptador nuevo, sin tocar las reglas.
+- **Otro sistema de planilla u otro ERP:** se agrega un perfil de mapeo y una conexión
+  (autenticación, paginación, URL), no código. Un ERP con otro contrato solo pide otro perfil
+  de salida.
+- **Varias empresas y muchos equipos:** los lotes del campo ya son idempotentes y traen el
+  id del equipo; separar por empresa es un dato más en el contexto de labor.
+- **Más velocidad de lectura con cámara:** el APK puede sumar ML Kit sin cambiar el motor,
+  como una fuente más de `lectorCodigos`.
+
+## Correrlo en local
+
+Requisitos: Node 24. Cada carpeta es un proyecto npm independiente.
+
+```bash
+# 1. Backend (http://localhost:8787; genera datos de ejemplo la primera vez)
+cd backend && npm install && npm run dev
+
+# 2. Web (http://localhost:5173; usa el backend por proxy)
+cd frontend && npm install && npm run dev
 ```
 
-1. **Configuración** (todo editable, con valores de ejemplo):
-   - Estructura: empresa → fundo → lote, centros de costo, campaña/cultivo.
-   - **Tipos de planilla** (lista editable).
-   - **Tipos de pago** para cosecha:
-     - *Destajo*: S/ por jaba.
-     - *Jornal*: S/ por hora.
-     - *Mixto*: jornal + bono por jaba sobre una meta.
-   - **Tarifa por jaba**, tarifa por hora, meta de jabas, peso promedio por jaba (para estimar kg).
-   - Tolerancia de conciliación (p. ej. ±5 %).
-2. **Trabajadores activos**: una "consulta" simulada a RR.HH. (con latencia y estados
-   *activo / cesado / de vacaciones*). Solo los activos pueden ser marcados. Cada trabajador
-   trae su tipo de planilla y su tipo de pago.
-3. **Marcaje**: buscar o escanear el código del fotocheck (QR con la cámara o escrito),
-   elegir lote y sumar jabas. Pensado para celular, con botones grandes.
-4. **Horas trabajadas**: ingreso y salida (o total de horas) por trabajador y día.
-5. **Parte diario** del encargado: personas y jabas estimadas por lote, con centro de costo.
-   **Conciliación** automática contra el marcaje: *OK / Revisar* según la tolerancia.
-6. **Enviar a reporte** → **pre-planilla de cosecha** por trabajador:
-   jabas, horas, tipo de planilla, tipo de pago, monto bruto **referencial**. Más un resumen
-   por fundo, lote y centro de costo, y exportación a CSV/Excel/PDF.
+O todo en un solo servicio, como en producción:
 
-> La pre-planilla es un **cálculo referencial** para la demo: no aplica reglas legales de
-> planilla (beneficios, descuentos, regímenes). Así se aclara en la pantalla.
+```bash
+docker build -f despliegue/Dockerfile -t picklog .
+docker run -p 8787:8787 -e SECRETO_TOKEN=un-secreto-de-al-menos-32-caracteres picklog
+```
 
-## Alcance mínimo (MVP)
-- [ ] Pantalla de configuración completa + botón "Restaurar datos de ejemplo".
-- [ ] Adaptador `fuenteTrabajadores` (simulado) con interfaz lista para una fuente real.
-- [ ] Marcaje de jabas por trabajador activo y lote (+ deshacer el último registro).
-- [ ] Registro de horas trabajadas.
-- [ ] Parte diario y conciliación con tolerancia configurable.
-- [ ] Botón **Enviar a reporte** → pre-planilla + resúmenes + exportación.
-- [ ] Recorrido guiado de 1 minuto ("tour") para quien entra desde el portafolio.
-- [ ] Pruebas de los cálculos (destajo, jornal, mixto, conciliación) y CI.
-- [ ] **APK nativo** con Capacitor, generado por GitHub Actions (sin Android Studio local) y
-      publicado como *Release* del repo; escaneo QR con la cámara nativa.
+Pruebas en cada carpeta: `npm test`, `npm run lint:ci`, `npm run type-check`. El CI corre todo
+eso, construye la imagen de despliegue y la prueba. El APK se compila en GitHub Actions
+(`.github/workflows/apk.yml`) y se publica en Releases con cada tag `v*`.
+Despliegue y opciones de hosting: [`docs/despliegue.md`](docs/despliegue.md).
 
-## Fuera de alcance
-- Otras labores además de cosecha (poda, raleo, etc.).
-- Cálculo legal de planilla, boletas de pago y pagos reales.
-- Base de datos y usuarios reales (se agregan solo si la demo crece).
+## Estructura
 
-## Preguntas abiertas (los valores quedan configurables, pero conviene confirmar los valores por defecto)
-- ¿Qué tipos de planilla conviene mostrar como ejemplo?
-- En el pago **mixto**, ¿el bono se paga por cada jaba sobre la meta o por tramos?
-- ¿La meta de jabas es por trabajador y día, o por cuadrilla?
+```
+compartido/   dominio en TypeScript puro: pagos, marcaje, conciliación, pre-planilla, mapeo
+backend/      Node + Hono: integración, APIs externas simuladas, registro, reportes, ERP
+frontend/     Vue 3 + Vite: panel de administración, interfaz de campo y APK (Capacitor)
+despliegue/   imagen Docker y blueprint de Render
+docs/         plan, despliegue y capturas
+Logos/        marca PickLog
+```
 
-## Terminado cuando
-- [ ] README con el problema, las decisiones, un diagrama y cómo correrlo en un comando.
-- [ ] Pruebas en verde y CI en GitHub Actions.
-- [ ] Demo pública en Vercel + APK descargable + video corto del flujo completo.
-- [ ] Licencia MIT y repo público en GitHub.
-- [ ] Enlaces (repo, demo, docs) en el caso `cosecha-registro-campo` del CMS.
+## Datos y clean room
+
+Todo es **sintético**: personas, documentos, fundos, lotes, montos y las APIs de planilla y
+ERP. Ningún nombre, esquema ni formato proviene de un sistema real o de una empresa
+existente; solo se usan estándares públicos (JSON Schema, HTTP, Idempotency-Key).
+
+## Licencia
+
+[MIT](LICENSE) © 2026 Ronaldo Cruz
