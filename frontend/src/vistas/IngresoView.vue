@@ -160,13 +160,13 @@ function enviar() {
   z-index: -1;
   background:
     linear-gradient(180deg, rgb(10 20 15 / 0.55), rgb(10 20 15 / 0.25) 35%, rgb(10 20 15 / 0.7)),
-    url('@/assets/portada/ingreso-960.jpg') 30% center / cover no-repeat;
+    url('@/assets/portada/ingreso-alto.jpg') center top / cover no-repeat;
 }
 @media (min-width: 900px) {
   .portada {
     background:
       linear-gradient(90deg, rgb(10 20 15 / 0.78), rgb(10 20 15 / 0.35) 55%, rgb(10 20 15 / 0.15)),
-      url('@/assets/portada/ingreso-1920.jpg') center / cover no-repeat;
+      url('@/assets/portada/ingreso-ancho.jpg') 35% center / cover no-repeat;
   }
 }
 
