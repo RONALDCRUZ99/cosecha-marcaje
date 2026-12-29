@@ -177,34 +177,31 @@ function salir() {
 </template>
 
 <style scoped>
+/* Cifras del día: mosaicos blancos separados, sin borde (el contraste con el fondo los separa). */
 .cifras-campo {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--e-2);
   margin: 0;
-  overflow: hidden;
-  border: 1px solid var(--borde);
-  border-radius: var(--radio-l);
-  background: var(--superficie);
 }
 
 .cifras-campo div {
-  padding: var(--e-3) var(--e-4);
-}
-
-.cifras-campo div + div {
-  border-left: 1px solid var(--borde);
+  padding: var(--e-3);
+  border-radius: var(--radio-l);
+  background: var(--superficie);
 }
 
 .cifras-campo dt {
   color: var(--texto-2);
   font-size: var(--t-xs);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .cifras-campo dd {
-  margin: 0;
+  margin: 2px 0 0;
   font-size: var(--t-xl);
   font-weight: 800;
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
 
@@ -255,7 +252,7 @@ function salir() {
 
 .enlaces {
   overflow: hidden;
-  border: 1px solid var(--borde);
+  border: 0;
   border-radius: var(--radio-l);
   background: var(--superficie);
 }

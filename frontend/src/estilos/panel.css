@@ -80,7 +80,7 @@
 /* Bloque blanco que agrupa una tabla o un gráfico */
 .bloque {
   background: var(--superficie);
-  border: 1px solid var(--borde);
+  border: 0;
   border-radius: var(--radio-l);
   overflow: hidden;
 }
@@ -105,36 +105,44 @@
   font-weight: 700;
 }
 
-/* Franja de cifras: una fila con divisores, no tarjetas */
+/* Cifras: mosaicos blancos separados por el fondo; cada uno puede llevar su cuadro de ícono. */
 .cifras {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
-  background: var(--superficie);
-  border: 1px solid var(--borde);
-  border-radius: var(--radio-l);
-  overflow: hidden;
+  gap: var(--e-3);
+  margin: 0;
 }
 
 .cifra {
-  padding: var(--e-4) var(--e-5);
-  /* Divisores a la izquierda y arriba; el contenedor recorta los del borde exterior, así la
-     grilla se ve bien en cualquier cantidad de columnas. */
-  box-shadow:
-    -1px 0 0 var(--borde),
-    0 -1px 0 var(--borde);
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: var(--e-4);
+  border-radius: var(--radio-l);
+  background: var(--superficie);
+}
+
+.cifra-cabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-2);
+  margin-bottom: var(--e-2);
 }
 
 .cifra dt {
   color: var(--texto-2);
   font-size: var(--t-xs);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .cifra dd {
-  margin: 4px 0 0;
-  font-size: var(--t-l);
+  margin: 0;
+  font-size: var(--t-xl);
   font-weight: 800;
-  line-height: 1.2;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
 }
 
 .cifra small {
@@ -142,7 +150,63 @@
   margin-top: 2px;
   color: var(--texto-2);
   font-size: var(--t-xs);
+  font-weight: 600;
+}
+
+/* Cuadro de ícono: ícono de línea sobre el tinte de su tono. */
+.cuadro-icono {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: var(--radio-m);
+  background: var(--accion-suave);
+  color: var(--accion);
+}
+
+.cuadro-icono svg {
+  width: 20px;
+  height: 20px;
+}
+
+.cuadro-icono--dato {
+  background: var(--dato-fondo);
+  color: var(--dato);
+}
+
+.cuadro-icono--alerta {
+  background: var(--repetida-fondo);
+  color: var(--repetida);
+}
+
+.cuadro-icono--rechazo {
+  background: var(--rechazo-fondo);
+  color: var(--rechazo);
+}
+
+/* Pastilla de dato (no de estado): tinte con texto del mismo tono. */
+.pastilla {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 var(--e-2);
+  border-radius: var(--radio-pildora);
+  background: var(--superficie-2);
+  color: var(--texto-2);
+  font-size: var(--t-xs);
   font-weight: 700;
+  white-space: nowrap;
+}
+
+.pastilla--ok {
+  background: var(--ok-fondo);
+  color: var(--ok);
+}
+
+.pastilla--rechazo {
+  background: var(--rechazo-fondo);
+  color: var(--rechazo);
 }
 
 /* Tablas */
@@ -215,7 +279,6 @@
   gap: var(--e-3);
   align-items: flex-start;
   padding: var(--e-3) var(--e-4);
-  border: 1px solid currentColor;
   border-radius: var(--radio-m);
   font-size: var(--t-s);
   font-weight: 700;

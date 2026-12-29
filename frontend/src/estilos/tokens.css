@@ -1,52 +1,53 @@
 /*
- * Tokens de PickLog. Mundo: app cálida de tarjetas suaves sobre arcilla clara, con UN solo color
- * fuerte (la acción, sólida) reservado a lo que se toca. Los estados usan su propio tono, como
- * tinte, nunca el verde de acción.
+ * Tokens de PickLog. Mundo: «moderno operativo». App de trabajo de campo limpia: tarjetas blancas
+ * redondeadas sobre gris frío muy claro, sin bordes (las separa el contraste), íconos de línea
+ * dentro de un cuadro con el tinte de su tono, estados como pastillas y UN solo color de marca
+ * fuerte (el verde de acción) para lo que se toca. El escaneo es el centro de la app.
  *
  * Contrastes medidos (campo exige AAA, 7:1, para texto):
- *   texto / fondo 13.5 · texto-2 / fondo 7.5 · texto-2 / blanco 9.1 · texto / hundido 12.1
- *   blanco / acción 8.0 · ok 8.5 · repetida 8.1 · rechazo 7.8 · cola 7.3 (cada uno sobre su tinte)
- *   borde-campo / blanco 4.0 y / fondo 3.3 (límite de inputs, mínimo 3:1)
- *   avance (texto-2 u ok) / hundido ≥ 6.7
+ *   texto / fondo 16.1 · texto-2 / fondo 8.1 · texto-2 / blanco 8.9 · texto-2 / hundido 7.4
+ *   blanco / acción 7.6 · ok 8.0 · repetida 7.7 · rechazo 7.7 · cola 8.1 (cada uno sobre su tinte)
+ *   borde-campo / blanco 3.6 y / fondo 3.3 (límite de inputs, mínimo 3:1)
  */
 :root {
   /* Superficies */
-  --fondo: #f2e8dc; /* arcilla clara */
-  --fondo-hundido: #e8dccb; /* rieles, pistas, zonas agrupadas */
+  --fondo: #f2f4f3; /* gris frío muy claro */
+  --fondo-hundido: #e7ebe9; /* pistas, pastillas de datos, zonas agrupadas */
   --superficie: #ffffff; /* tarjetas */
-  --borde: #ddcfbc; /* borde tibio de tarjetas (decorativo) */
-  --borde-campo: #8a7d6b; /* límite de inputs: ≥3:1 */
+  --superficie-2: #f6f8f7; /* filas y mosaicos dentro de una tarjeta */
+  --borde: #e3e7e5; /* divisor fino dentro de tarjetas (decorativo) */
+  --borde-campo: #7d8a83; /* límite de inputs: ≥3:1 */
 
   /* Texto */
-  --texto: #231f1a;
-  --texto-2: #50473e;
+  --texto: #111a16;
+  --texto-2: #424c47;
   --texto-inverso: #ffffff;
 
-  /* Acción: el único color fuerte, sólido, solo en lo que se toca */
-  --accion: #1f5c34;
-  --accion-presion: #17482a;
-  --accion-suave: #e2ece3; /* solo hover y fondos de controles tocables */
+  /* Acción: el color de marca, sólido, en lo que se toca */
+  --accion: #16603e;
+  --accion-presion: #0f4a2f;
+  --accion-suave: #e3f3ea; /* tinte: ítem activo, cuadros de ícono, hover */
 
   /* Marca (logo) */
   --marca-bosque: #1f4d37;
   --marca-hoja: #4e9a31;
 
-  /* Estados: tono propio, como tinte (nunca el verde de acción) */
-  --ok: #2f4a0c;
-  --ok-fondo: #e8f0d2;
-  --repetida: #5c4300;
-  --repetida-fondo: #faefcf;
-  --rechazo: #7a2616;
-  --rechazo-fondo: #f6dfd8;
-  --cola: #4a4239;
-  --cola-fondo: #e8dccb;
+  /* Estados: cada uno con su tono y su tinte (pastillas, cuadros de ícono, avisos) */
+  --ok: #145230;
+  --ok-fondo: #e3f3ea;
+  --repetida: #664400;
+  --repetida-fondo: #fcefd2;
+  --rechazo: #842513;
+  --rechazo-fondo: #fde4df;
+  --cola: #3c4741;
+  --cola-fondo: #e7ebe9;
 
-  /* Datos (gráficos de una serie): azul pizarra, validado con el skill dataviz
-     (croma ≥0.1, banda de luminosidad, ≥3:1 sobre blanco). Nunca el verde de acción. */
+  /* Datos (gráficos de una serie): azul pizarra, ≥3:1 sobre blanco */
   --dato: #1d679e;
+  --dato-fondo: #e2eefa;
 
-  /* Tipografía */
-  --fuente: 'Nunito Sans', 'Segoe UI', system-ui, sans-serif;
+  /* Tipografía: Manrope (interfaz) y JetBrains Mono (SKU, DNI, lote, centro de costo) */
+  --fuente: 'Manrope', 'Segoe UI', system-ui, sans-serif;
   --fuente-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', monospace;
   --t-xs: 0.8125rem; /* 13 */
   --t-s: 0.9375rem; /* 15 */
@@ -65,21 +66,21 @@
   --e-8: 32px;
   --e-10: 40px;
 
-  /* Forma */
-  --radio-s: 10px;
-  --radio-m: 16px;
-  --radio-l: 22px;
-  --radio-pildora: 999px;
+  /* Forma: controles 12, tarjetas 18, pastillas de estado redondas */
+  --radio-s: 10px; /* cuadros de ícono, ítems pequeños */
+  --radio-m: 12px; /* botones, campos, avisos */
+  --radio-l: 18px; /* tarjetas */
+  --radio-pildora: 999px; /* pastillas de estado y botón de escaneo */
   --toque: 56px; /* objetivo táctil de campo */
   --toque-min: 48px;
 
-  /* Profundidad: solo para lo que flota sobre el contenido (barra inferior fija) */
-  --sombra: 0 1px 2px rgb(35 31 26 / 0.06), 0 4px 12px rgb(35 31 26 / 0.05);
+  /* Profundidad: solo para lo que flota de verdad (barra inferior, botón de escaneo, tour) */
+  --sombra: 0 1px 2px rgb(17 26 22 / 0.06), 0 8px 24px rgb(17 26 22 / 0.08);
 
   /* Movimiento */
-  --paso: 120ms;
+  --paso: 140ms;
   --salida: cubic-bezier(0.16, 1, 0.3, 1);
-  --resorte: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --resorte: var(--salida);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -359,7 +359,7 @@ async function empezar() {
   width: 100%;
   min-height: var(--toque);
   padding: var(--e-3) var(--e-4) var(--e-3) var(--e-5);
-  border: 1px solid var(--borde);
+  border: 0;
   border-radius: var(--radio-l);
   background: var(--superficie);
   color: var(--texto);
@@ -407,7 +407,7 @@ async function empezar() {
   display: grid;
   gap: var(--e-4);
   padding: var(--e-5);
-  border: 1px solid var(--borde);
+  border: 0;
   border-radius: var(--radio-l);
   background: var(--superficie);
 }

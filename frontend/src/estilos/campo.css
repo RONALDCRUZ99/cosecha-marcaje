@@ -21,7 +21,7 @@
 
 .tarjeta-campo {
   padding: var(--e-4) var(--e-5);
-  border: 1px solid var(--borde);
+  border: 0;
   border-radius: var(--radio-l);
   background: var(--superficie);
 }
@@ -36,7 +36,6 @@
   align-items: flex-start;
   gap: var(--e-3);
   padding: var(--e-3) var(--e-4);
-  border: 1px solid currentColor;
   border-radius: var(--radio-m);
   font-size: var(--t-s);
   font-weight: 700;

@@ -61,32 +61,36 @@ npx vitest run -t "redondea"               # una prueba por nombre
 ## Reglas de diseño (frontend) — obligatorias
 El sistema de diseño construido está en **`DESIGN.md`** (tokens en
 `frontend/src/estilos/tokens.css`); el contrato de la pantalla de marcaje en
-`.impeccable/surfaces/`. Mundo elegido por el autor: «App de consumo cálida» (fondo arcilla,
-tarjetas blancas, un solo verde de acción sólido, estados como tinte de tono propio).
+`.impeccable/surfaces/`. Mundo elegido por el autor (2026-12-29, desde referencias de Behance):
+«Moderno operativo»: tarjetas blancas redondeadas sin borde sobre gris frío muy claro, íconos
+de línea en cuadros de tinte, estados como pastillas, un solo verde de marca y el escaneo como
+botón central de la barra inferior. Reemplaza al mundo anterior (arcilla y bordes tibios).
 Skill instalado en el proyecto: **Impeccable** (`.claude/skills/impeccable`, con hook que
 revisa cada archivo de interfaz editado). Usarlo para dirección, crítica y pulido
 (`/impeccable critique`, `/impeccable polish`, `/impeccable quieter`…). Sus hallazgos se
 corrigen, no se ignoran sin motivo.
 
 - **Nada de diseño genérico "hecho por IA"** ni clichés agro: sin "verde hoja neón", sin
-  tractores ni ilustraciones infantiles, sin tarjetas flotantes con sombra para cada dato,
-  sin degradados de adorno, sin emojis como íconos.
-- **Paleta mineral e industrial**: base de neutros (pizarra, arcilla clara, blanco cálido /
-  papel). Los colores intensos se reservan para **estados semánticos**: óptimo (verde bosque
-  profundo), alerta (ámbar industrial), rechazo / detenido (rojo óxido).
-- **Tipografía**: nada de Inter/Roboto por defecto. Una sans con carácter técnico para la
-  interfaz y una **monoespaciada** para SKU, DNI, códigos de lote y centro de costo. La
-  elección final se hace en la Fase 6 al definir la dirección visual.
+  tractores ni ilustraciones infantiles, sin sombras en tarjetas (solo flota la barra inferior,
+  el botón de escaneo y el tour), sin degradados de adorno, sin emojis como íconos. Lo propio
+  del dominio (medidor de jabas contra la meta, franja de última lectura, códigos en mono)
+  es lo que distingue la app de una plantilla.
+- **Paleta**: neutros fríos (gris muy claro, blanco, carbón) y un solo color de marca (verde
+  profundo) para lo que se toca. Los demás colores intensos son **estados semánticos**: óptimo
+  (verde), alerta (ámbar), rechazo / detenido (rojo óxido); datos de gráficos en azul.
+- **Tipografía**: Manrope para la interfaz (nada de Inter/Roboto por defecto) y JetBrains Mono
+  para SKU, DNI, códigos de lote y centro de costo. Ambas alojadas en el proyecto.
 - **Números**: `font-variant-numeric: tabular-nums` obligatorio en tablas, jabas, kg, montos
   y fechas, para que las columnas queden alineadas.
 - **Campo (APK / web móvil)**: pensado para sol directo, guantes y una mano:
-  - contraste **AAA** (p. ej. carbón `#11181C` sobre papel `#F8F9FA`); **sin modo oscuro por
-    defecto**;
+  - contraste **AAA** (7:1, medido: carbón `#111A16` sobre gris `#F2F4F3`); **sin modo oscuro
+    por defecto**;
   - objetivos táctiles de **48–56 px** de alto con separación amplia;
   - una tarea por pantalla; sin popups que interrumpan el escaneo; feedback visual y sonoro
     inmediato en cada lectura; todo funciona sin conexión.
-- **Admin (web)**: responsive de verdad (celular, tablet, escritorio). Datos densos pero
-  ordenados: grillas y tablas con divisores finos de 1 px, no una tarjeta por métrica.
+- **Admin (web)**: responsive de verdad (celular, tablet, escritorio). Cifras clave en mosaicos
+  con su ícono, listas de «requiere atención» y tablas con divisores finos de 1 px y estados
+  en pastilla.
 - **Datos honestos**: la demo usa datos sintéticos y lo dice; no inventar métricas ni
   testimonios.
 

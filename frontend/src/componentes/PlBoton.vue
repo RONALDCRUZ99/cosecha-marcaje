@@ -35,7 +35,7 @@ withDefaults(
   min-height: var(--toque-min);
   padding: 0 var(--e-5);
   border: 1px solid transparent;
-  border-radius: var(--radio-pildora);
+  border-radius: var(--radio-m);
   font-weight: 700;
   cursor: pointer;
   transition:
@@ -62,11 +62,11 @@ withDefaults(
 }
 .boton--secundario {
   background: var(--superficie);
-  border-color: var(--borde-campo);
+  border-color: var(--borde);
   color: var(--texto);
 }
 .boton--secundario:hover:not(:disabled) {
-  border-color: var(--texto-2);
+  border-color: var(--borde-campo);
 }
 .boton--texto {
   background: transparent;

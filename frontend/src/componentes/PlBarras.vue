@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * Gráfico de barras de UNA serie (sin leyenda: el título la nombra). Barras finas ancladas a la
- * línea base, punta redondeada de 4 px, al menos 2 px de aire entre barras, etiquetas solo en lo
+ * línea base, punta redondeada de 6 px, línea de referencia opcional (promedio o meta), al menos 2 px de aire entre barras, etiquetas solo en lo
  * destacado y en el máximo, tooltip al pasar o con el foco, y tabla equivalente para lectores.
  * La geometría se calcula con el ancho real en píxeles (sin estirar el SVG), así la punta
  * redondeada queda redonda en cualquier ancho.
@@ -22,6 +22,8 @@ const props = withDefaults(
     barras: Barra[]
     formato?: (n: number) => string
     alto?: number
+    /** Línea punteada de referencia (p. ej. el promedio de los días anteriores). */
+    referencia?: { valor: number; etiqueta: string }
   }>(),
   { formato: (n: number) => n.toLocaleString('es-PE'), alto: 180 },
 )
@@ -43,11 +45,21 @@ const ESPACIO_EJE = 22
 const ESPACIO_ARRIBA = 22
 const activa = ref<number | null>(null)
 
-const maximo = computed(() => Math.max(1, ...props.barras.map((b) => b.valor)))
-const indiceMaximo = computed(() => props.barras.findIndex((b) => b.valor === maximo.value))
+const maximo = computed(() =>
+  Math.max(1, props.referencia?.valor ?? 0, ...props.barras.map((b) => b.valor)),
+)
+const indiceMaximo = computed(() => {
+  const mayor = Math.max(...props.barras.map((b) => b.valor))
+  return props.barras.findIndex((b) => b.valor === mayor)
+})
 const paso = computed(() => ancho.value / Math.max(props.barras.length, 1))
 const anchoBarra = computed(() => Math.max(Math.min(paso.value - 2, 44), 4))
 const altoUtil = computed(() => props.alto - ESPACIO_EJE - ESPACIO_ARRIBA)
+const yReferencia = computed(() =>
+  props.referencia
+    ? props.alto - ESPACIO_EJE - (props.referencia.valor / maximo.value) * altoUtil.value
+    : null,
+)
 
 const geometria = computed(() =>
   props.barras.map((b, i) => {
@@ -58,10 +70,10 @@ const geometria = computed(() =>
   }),
 )
 
-/** Rectángulo con solo las esquinas superiores redondeadas (4 px). */
+/** Rectángulo con solo las esquinas superiores redondeadas (6 px). */
 function camino(x: number, y: number, w: number, h: number) {
   if (h <= 0) return ''
-  const r = Math.min(4, w / 2, h)
+  const r = Math.min(6, w / 2, h)
   return `M${x},${y + h} V${y + r} Q${x},${y} ${x + r},${y} H${x + w - r} Q${x + w},${y} ${x + w},${y + r} V${y + h} Z`
 }
 
@@ -97,7 +109,22 @@ const conEtiqueta = (i: number) => props.barras[i]?.destacado || i === indiceMax
             :d="camino(g.x, g.y, anchoBarra, g.h)"
           />
         </g>
+        <line
+          v-if="yReferencia !== null"
+          class="referencia"
+          x1="0"
+          :x2="ancho"
+          :y1="yReferencia"
+          :y2="yReferencia"
+        />
       </svg>
+      <div
+        v-if="referencia && yReferencia !== null"
+        class="referencia-etiqueta"
+        :style="{ top: `${(yReferencia / alto) * 100}%` }"
+      >
+        {{ referencia.etiqueta }} · {{ formato(referencia.valor) }}
+      </div>
       <div
         v-for="g in geometria"
         :key="`e-${g.etiqueta}`"
@@ -156,7 +183,10 @@ const conEtiqueta = (i: number) => props.barras[i]?.destacado || i === indiceMax
 </template>
 
 <style scoped>
+/* relative: la tabla para lectores (absoluta) queda contenida aquí; si no, una tabla no respeta
+   el alto de 1 px y estira la página. */
 .barras {
+  position: relative;
   margin: 0;
   padding: 0 var(--e-5) var(--e-4);
 }
@@ -172,6 +202,25 @@ svg {
   stroke: var(--borde-campo);
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
+}
+.referencia {
+  stroke: var(--texto-2);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.referencia-etiqueta {
+  position: absolute;
+  right: 0;
+  transform: translateY(calc(-100% - 4px));
+  padding: 2px var(--e-2);
+  border-radius: var(--radio-pildora);
+  background: var(--superficie-2);
+  color: var(--texto-2);
+  font-size: var(--t-xs);
+  font-weight: 700;
+  pointer-events: none;
 }
 .objetivo {
   fill: transparent;

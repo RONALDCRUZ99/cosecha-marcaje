@@ -1,7 +1,16 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
-import { CircleAlert, RefreshCw } from 'lucide-vue-next'
+import {
+  Banknote,
+  CircleAlert,
+  CircleCheck,
+  Package,
+  RefreshCw,
+  TriangleAlert,
+  Users,
+  Weight,
+} from 'lucide-vue-next'
 import PlBarras from '@/componentes/PlBarras.vue'
 import PlBoton from '@/componentes/PlBoton.vue'
 import PlEstado from '@/componentes/PlEstado.vue'
@@ -52,21 +61,27 @@ const variacion = computed(() =>
 const alertas = computed(() => {
   const a = t.value?.alertas
   if (!a) return []
-  const lista: { texto: string; ruta: string }[] = []
+  const lista: { texto: string; detalle: string; ruta: string; grave: boolean }[] = []
   if (a.lotesPorRevisar)
     lista.push({
-      texto: `${a.lotesPorRevisar} ${a.lotesPorRevisar === 1 ? 'lote no cuadra' : 'lotes no cuadran'} con el parte del encargado`,
+      texto: `${a.lotesPorRevisar} ${a.lotesPorRevisar === 1 ? 'lote no cuadra' : 'lotes no cuadran'}`,
+      detalle: 'Lo escaneado no coincide con el parte del encargado',
       ruta: 'conciliacion',
+      grave: true,
     })
   if (a.lotesSinParte)
     lista.push({
       texto: `${a.lotesSinParte} ${a.lotesSinParte === 1 ? 'lote sin' : 'lotes sin'} parte diario`,
+      detalle: 'Falta el estimado del encargado para conciliar',
       ruta: 'conciliacion',
+      grave: false,
     })
   if (a.trabajadoresSinHoras)
     lista.push({
-      texto: `${a.trabajadoresSinHoras} ${a.trabajadoresSinHoras === 1 ? 'trabajador' : 'trabajadores'} con jabas pero sin horas`,
+      texto: `${a.trabajadoresSinHoras} ${a.trabajadoresSinHoras === 1 ? 'trabajador' : 'trabajadores'} sin horas`,
+      detalle: 'Tienen jabas pero no horas: el jornal no se puede calcular',
       ruta: 'preplanilla',
+      grave: false,
     })
   return lista
 })
@@ -108,49 +123,52 @@ const alertas = computed(() => {
     <template v-if="t">
       <dl class="cifras" :aria-busy="cargando">
         <div class="cifra">
+          <div class="cifra-cabeza">
+            <span class="cuadro-icono" aria-hidden="true"><Package :stroke-width="2" /></span>
+            <span
+              v-if="variacion !== null"
+              class="pastilla"
+              :class="variacion >= 0 ? 'pastilla--ok' : 'pastilla--rechazo'"
+            >
+              {{ porcentaje(variacion) }} vs. promedio
+            </span>
+          </div>
           <dt>Jabas</dt>
           <dd>{{ numero(t.totales.jabas) }}</dd>
-          <small v-if="variacion !== null">
-            {{ porcentaje(variacion) }} frente al promedio de los días anteriores
-          </small>
         </div>
         <div class="cifra">
-          <dt>Kilos estimados</dt>
+          <div class="cifra-cabeza">
+            <span class="cuadro-icono cuadro-icono--dato" aria-hidden="true">
+              <Weight :stroke-width="2" />
+            </span>
+            <span class="pastilla">Estimado</span>
+          </div>
+          <dt>Kilos</dt>
           <dd>{{ kg(t.totales.kg) }}</dd>
-          <small>Peso promedio por jaba</small>
         </div>
         <div class="cifra">
+          <div class="cifra-cabeza">
+            <span class="cuadro-icono" aria-hidden="true"><Users :stroke-width="2" /></span>
+            <span class="pastilla pastilla--ok">
+              {{ t.meta.trabajadoresConMeta }} en la meta de {{ t.meta.jabasPorTrabajador }}
+            </span>
+          </div>
           <dt>Trabajadores</dt>
           <dd>{{ numero(t.totales.trabajadores) }}</dd>
-          <small>
-            {{ t.meta.trabajadoresConMeta }} llegaron a la meta de {{ t.meta.jabasPorTrabajador }}
-          </small>
         </div>
         <div class="cifra">
+          <div class="cifra-cabeza">
+            <span class="cuadro-icono cuadro-icono--alerta" aria-hidden="true">
+              <Banknote :stroke-width="2" />
+            </span>
+            <span class="pastilla">Sin reglas legales</span>
+          </div>
           <dt>Monto referencial</dt>
           <dd>{{ soles(t.totales.montoReferencial) }}</dd>
-          <small>Sin reglas legales de planilla</small>
         </div>
       </dl>
 
-      <section
-        v-if="alertas.length"
-        class="aviso aviso--alerta alertas"
-        aria-labelledby="alertas-titulo"
-      >
-        <CircleAlert aria-hidden="true" />
-        <div>
-          <h2 id="alertas-titulo" class="solo-lector">Para revisar</h2>
-          <ul>
-            <li v-for="a in alertas" :key="a.texto">
-              {{ a.texto }} ·
-              <RouterLink :to="{ name: a.ruta }">Revisar</RouterLink>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div class="graficos">
+      <div class="fila-principal">
         <section class="bloque" aria-labelledby="hora-titulo">
           <div class="bloque-cabecera">
             <h2 id="hora-titulo">Jabas por hora</h2>
@@ -158,14 +176,31 @@ const alertas = computed(() => {
           </div>
           <PlBarras titulo="Jabas por hora" :barras="barrasHora" />
         </section>
-        <section class="bloque" aria-labelledby="dias-titulo">
+
+        <section class="bloque atencion" aria-labelledby="atencion-titulo">
           <div class="bloque-cabecera">
-            <h2 id="dias-titulo">Jabas por día</h2>
-            <p v-if="promedioSemana">
-              Promedio de los días anteriores: {{ numero(promedioSemana) }}
-            </p>
+            <h2 id="atencion-titulo">Requiere atención</h2>
           </div>
-          <PlBarras titulo="Jabas por día" :barras="barrasDias" />
+          <ul v-if="alertas.length" class="atencion-lista">
+            <li v-for="a in alertas" :key="a.texto">
+              <span
+                class="cuadro-icono"
+                :class="a.grave ? 'cuadro-icono--rechazo' : 'cuadro-icono--alerta'"
+                aria-hidden="true"
+              >
+                <TriangleAlert :stroke-width="2" />
+              </span>
+              <span class="atencion-texto">
+                <strong>{{ a.texto }}</strong>
+                <span>{{ a.detalle }}</span>
+              </span>
+              <RouterLink :to="{ name: a.ruta }">Revisar</RouterLink>
+            </li>
+          </ul>
+          <p v-else class="atencion-vacia">
+            <span class="cuadro-icono" aria-hidden="true"><CircleCheck :stroke-width="2" /></span>
+            Todo cuadra: no hay nada pendiente este día.
+          </p>
         </section>
       </div>
 
@@ -199,7 +234,11 @@ const alertas = computed(() => {
                 <td data-etiqueta="Parte" class="num">
                   {{ l.jabasEstimadas === null ? '—' : numero(l.jabasEstimadas) }}
                 </td>
-                <td data-etiqueta="Diferencia" class="num">
+                <td
+                  data-etiqueta="Diferencia"
+                  class="num"
+                  :class="{ 'num--fuera': l.estado === 'revisar' }"
+                >
                   {{ porcentaje(l.diferenciaPorcentaje) }}
                 </td>
                 <td data-etiqueta="Conciliación">
@@ -222,29 +261,82 @@ const alertas = computed(() => {
           </p>
         </div>
       </section>
+
+      <section class="bloque" aria-labelledby="dias-titulo">
+        <div class="bloque-cabecera">
+          <h2 id="dias-titulo">Jabas por día</h2>
+          <p>El día elegido, frente a los anteriores</p>
+        </div>
+        <PlBarras
+          titulo="Jabas por día"
+          :barras="barrasDias"
+          :referencia="promedioSemana ? { valor: promedioSemana, etiqueta: 'Promedio' } : undefined"
+        />
+      </section>
     </template>
   </div>
 </template>
 
 <style scoped>
-.graficos {
+.fila-principal {
   display: grid;
-  gap: var(--e-5);
+  gap: var(--e-4);
 }
-.alertas ul {
+.atencion-lista {
+  display: grid;
+  gap: var(--e-2);
   margin: 0;
-  padding: 0;
+  padding: 0 var(--e-4) var(--e-4);
   list-style: none;
-  display: grid;
-  gap: 4px;
 }
-.alertas a {
-  color: inherit;
+.atencion-lista li {
+  display: flex;
+  align-items: center;
+  gap: var(--e-3);
+  padding: var(--e-3);
+  border-radius: var(--radio-m);
+  background: var(--superficie-2);
+}
+.atencion-texto {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  color: var(--texto-2);
+  font-size: var(--t-xs);
+  font-weight: 600;
+}
+.atencion-texto strong {
+  color: var(--texto);
+  font-size: var(--t-s);
+  font-weight: 800;
+}
+.atencion-lista a {
+  font-size: var(--t-s);
+  font-weight: 800;
+  text-decoration: none;
+}
+.atencion-lista a:hover {
+  text-decoration: underline;
+}
+.atencion-vacia {
+  display: flex;
+  align-items: center;
+  gap: var(--e-3);
+  margin: 0 var(--e-4) var(--e-4);
+  padding: var(--e-3);
+  border-radius: var(--radio-m);
+  background: var(--superficie-2);
+  color: var(--texto-2);
+  font-size: var(--t-s);
+  font-weight: 700;
+}
+.num--fuera {
+  color: var(--rechazo);
   font-weight: 800;
 }
 @media (min-width: 1100px) {
-  .graficos {
-    grid-template-columns: 1fr 1fr;
+  .fila-principal {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
   }
 }
 </style>

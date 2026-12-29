@@ -5,10 +5,9 @@
  * `lectorCodigos` (escáner del equipo, cámara, intent del APK, a mano o el simulador de la
  * demostración) y se guardan primero en el equipo.
  */
-import { computed, nextTick, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import {
-  Camera,
   Check,
   CircleSlash,
   Cloud,
@@ -17,15 +16,18 @@ import {
   IdCard,
   Keyboard,
   MapPin,
+  Package,
   RefreshCw,
   ScanLine,
   Undo2,
+  UserRound,
 } from 'lucide-vue-next'
 import type { MotivoRechazo } from '@compartido/marcaje'
 import type { Trabajador } from '@compartido/tipos'
 import PlBoton from '@/componentes/PlBoton.vue'
 import PlEstado, { type TipoEstado } from '@/componentes/PlEstado.vue'
 import { jabasDe } from '@/campo/jornada'
+import { pedidosEscaneo } from '@/campo/escaneo'
 import { avisar } from '@/lector/aviso'
 import { camaraDisponible } from '@/lector/camara'
 import { leerConfigLector, useLectorCodigos, type FuenteLectura } from '@/lector/lectorCodigos'
@@ -78,12 +80,13 @@ const actual = computed<Trabajador | undefined>(() => {
 const jabas = computed(() => (actual.value ? jabasDe(j.jornada, actual.value.id) : 0))
 const avance = computed(() => (meta.value ? Math.min(jabas.value / meta.value, 1) : 0))
 const metaTexto = computed(() => {
-  const faltan = meta.value - jabas.value
-  return faltan > 0
-    ? `Faltan ${faltan} para la meta de ${meta.value}`
+  const resto = meta.value - jabas.value
+  return resto > 0
+    ? `Faltan ${resto} para la meta de ${meta.value}`
     : `Meta de ${meta.value} alcanzada`
 })
 const listo = computed(() => !!j.config && j.trabajadores.length > 0)
+const faltan = computed(() => Math.max(meta.value - jabas.value, 0))
 const guion = computed(() =>
   guionDeLecturas(j.trabajadores, baseSkuDemo(j.dispositivo, j.jornada.fecha)),
 )
@@ -99,6 +102,13 @@ const deshacible = computed(() => {
   return jaba && !jaba.anulada && jaba.trabajadorId === actual.value?.id ? jaba : undefined
 })
 const conCamara = computed(() => configLector.value.camara && camaraDisponible())
+
+// El botón central de la barra pide escanear: cámara si el equipo tiene, si no, a mano.
+watch(pedidosEscaneo, () => {
+  if (!ctx.value || !listo.value) return
+  if (conCamara.value) camara.value = true
+  else void abrirManual()
+})
 
 useLectorCodigos(
   (texto, fuente) => leer(texto, fuente),
@@ -254,37 +264,41 @@ function tipoPagoLegible(t: Trabajador) {
 
 <template>
   <div class="marcaje">
-    <header v-if="ctx" class="lugar">
-      <div>
+    <div class="barra-superior">
+      <p class="titulo-pantalla">Marcaje</p>
+      <p class="conexion" :class="{ 'conexion--sin': !j.enLinea }" role="status">
+        <component
+          :is="j.sincronizando ? RefreshCw : j.enLinea ? Cloud : CloudOff"
+          aria-hidden="true"
+          :stroke-width="2.25"
+        />
+        <span v-if="j.sincronizando">Enviando…</span>
+        <span v-else-if="j.enLinea">
+          Con señal · <strong>{{ j.pendientes }}</strong> por enviar
+        </span>
+        <span v-else>
+          Sin señal · <strong>{{ j.pendientes }}</strong> en el equipo
+        </span>
+      </p>
+    </div>
+
+    <p v-if="j.errorDatos" class="aviso-error" role="alert">{{ j.errorDatos }}</p>
+
+    <header v-if="ctx" class="tarjeta lugar">
+      <span class="cuadro-icono" aria-hidden="true"><MapPin :stroke-width="2" /></span>
+      <div class="lugar-texto">
         <h1>{{ ctx.nombres.fundo }} · {{ ctx.nombres.lote }}</h1>
-        <p class="detalle-lugar">
+        <p class="sub">
           <span class="mono">{{ ctx.nombres.centroCosto }}</span> · {{ ctx.nombres.labor }}
         </p>
       </div>
       <RouterLink :to="{ name: 'inicio' }" class="cambiar">Cambiar</RouterLink>
     </header>
 
-    <p class="conexion" role="status">
-      <component
-        :is="j.sincronizando ? RefreshCw : j.enLinea ? Cloud : CloudOff"
-        aria-hidden="true"
-        :stroke-width="2.25"
-      />
-      <span v-if="j.sincronizando">Enviando al servidor…</span>
-      <span v-else-if="j.enLinea">
-        Con señal · <strong>{{ j.pendientes }}</strong>
-        {{ j.pendientes === 1 ? 'registro' : 'registros' }} por enviar
-      </span>
-      <span v-else>
-        Sin señal · <strong>{{ j.pendientes }}</strong>
-        {{ j.pendientes === 1 ? 'registro guardado' : 'registros guardados' }} en el equipo
-      </span>
-    </p>
-
-    <p v-if="j.errorDatos" class="tarjeta aviso-error" role="alert">{{ j.errorDatos }}</p>
-
     <section v-if="!ctx" class="tarjeta espera" aria-labelledby="sin-lugar-titulo">
-      <span class="espera-icono" aria-hidden="true"><MapPin :stroke-width="2" /></span>
+      <span class="cuadro-icono cuadro-icono--grande" aria-hidden="true">
+        <MapPin :stroke-width="2" />
+      </span>
       <h2 id="sin-lugar-titulo">Elija dónde trabaja hoy</h2>
       <p class="sub">Fundo, lote, centro de costo y labor: quedan fijos para cada lectura.</p>
       <RouterLink :to="{ name: 'inicio' }" class="boton-enlace">Elegir lugar de trabajo</RouterLink>
@@ -296,38 +310,57 @@ function tipoPagoLegible(t: Trabajador) {
       <section v-if="actual" class="tarjeta trabajador" aria-labelledby="trabajador-nombre">
         <div class="quien">
           <span class="iniciales" aria-hidden="true">{{ iniciales(actual.nombre) }}</span>
-          <div>
+          <div class="quien-texto">
             <h2 id="trabajador-nombre">{{ nombreLegible(actual.nombre) }}</h2>
             <p class="sub">
-              <span class="mono">DNI {{ actual.identificador }}</span> ·
+              DNI <span class="mono">{{ actual.identificador }}</span> ·
               {{ tipoPagoLegible(actual) }}
             </p>
           </div>
         </div>
-        <p class="conteo">
-          <strong>{{ jabas }}</strong>
-          <span>{{ jabas === 1 ? 'jaba' : 'jabas' }} hoy</span>
-        </p>
-        <template v-if="meta">
+
+        <div class="cuenta" :class="{ 'cuenta--sin-meta': !meta }">
           <div
-            class="avance"
-            role="progressbar"
-            :aria-valuenow="jabas"
-            aria-valuemin="0"
-            :aria-valuemax="meta"
-            :aria-label="metaTexto"
+            class="medidor"
+            :role="meta ? 'progressbar' : undefined"
+            :aria-valuenow="meta ? jabas : undefined"
+            :aria-valuemin="meta ? 0 : undefined"
+            :aria-valuemax="meta || undefined"
+            :aria-label="meta ? metaTexto : undefined"
           >
-            <span :style="{ transform: `scaleX(${avance})` }" />
+            <svg v-if="meta" viewBox="0 0 160 90" aria-hidden="true">
+              <path class="medidor-pista" d="M16 82a64 64 0 0 1 128 0" pathLength="100" />
+              <path
+                v-if="avance > 0"
+                class="medidor-avance"
+                d="M16 82a64 64 0 0 1 128 0"
+                pathLength="100"
+                :stroke-dasharray="`${avance * 100} 100`"
+              />
+            </svg>
+            <p class="conteo">
+              <strong>{{ jabas }}</strong>
+              <span>{{ meta ? `de ${meta} jabas` : jabas === 1 ? 'jaba hoy' : 'jabas hoy' }}</span>
+            </p>
           </div>
-          <p class="sub meta">{{ metaTexto }}</p>
-        </template>
-        <p class="siguiente">
-          Escanee sus jabas. Para cambiar de trabajador, escanee otro fotocheck.
-        </p>
+          <div v-if="meta" class="mosaicos">
+            <p class="mosaico">
+              <span>Faltan para la meta</span>
+              <strong>{{ faltan }} {{ faltan === 1 ? 'jaba' : 'jabas' }}</strong>
+            </p>
+            <p class="mosaico">
+              <span>Avance del día</span>
+              <strong>{{ Math.round(avance * 100) }} %</strong>
+            </p>
+          </div>
+        </div>
+        <p class="siguiente">Escanee sus jabas. Otro fotocheck cambia de trabajador.</p>
       </section>
 
       <section v-else-if="!camara" class="tarjeta espera" aria-labelledby="espera-titulo">
-        <span class="espera-icono" aria-hidden="true"><IdCard :stroke-width="2" /></span>
+        <span class="cuadro-icono cuadro-icono--grande" aria-hidden="true">
+          <IdCard :stroke-width="2" />
+        </span>
         <h2 id="espera-titulo">Escanee el fotocheck del trabajador</h2>
         <p class="sub">Después, cada jaba que entregue se suma a su cuenta.</p>
       </section>
@@ -339,45 +372,46 @@ function tipoPagoLegible(t: Trabajador) {
         :class="`lectura--${ultima.estado}`"
         aria-label="Última lectura"
       >
-        <component
-          :is="ICONOS[ultima.estado]"
-          class="lectura-icono"
-          aria-hidden="true"
-          :stroke-width="2.5"
-        />
-        <div>
+        <span class="lectura-icono" aria-hidden="true">
+          <component :is="ICONOS[ultima.estado]" :stroke-width="2.5" />
+        </span>
+        <div class="lectura-texto">
           <p class="lectura-palabra">{{ ultima.palabra }}</p>
           <p class="lectura-titulo" :class="{ mono: !ultima.esTrabajador }">{{ ultima.titulo }}</p>
           <p class="lectura-detalle">{{ ultima.detalle }} · {{ ultima.hora }}</p>
         </div>
-      </section>
-
-      <div v-if="!camara && (conCamara || !listo)" class="escanear-fijo">
-        <PlBoton
-          tamano="campo"
-          ancho
-          :cargando="j.cargando && !listo"
-          :desactivado="!listo || !conCamara"
-          @click="camara = true"
+        <button
+          v-if="deshacible && ultima.estado === 'ok' && !ultima.esTrabajador"
+          type="button"
+          class="lectura-deshacer"
+          @click="deshacer"
         >
-          <template v-if="listo" #icono><Camera aria-hidden="true" /></template>
-          {{ listo ? 'Escanear con la cámara' : 'Cargando planilla…' }}
-        </PlBoton>
-      </div>
+          <Undo2 aria-hidden="true" :stroke-width="2.25" />
+          <span
+            >Deshacer <span class="solo-lector">{{ deshacible.sku }}</span></span
+          >
+        </button>
+      </section>
+      <PlBoton v-else-if="deshacible" variante="texto" class="deshacer-suelto" @click="deshacer">
+        <template #icono><Undo2 aria-hidden="true" /></template>
+        Deshacer <span class="mono">{{ deshacible.sku }}</span>
+      </PlBoton>
 
       <div class="acciones">
         <p class="lector-listo">
-          <ScanLine aria-hidden="true" />
+          <span class="cuadro-icono cuadro-icono--chico" aria-hidden="true">
+            <ScanLine :stroke-width="2" />
+          </span>
           <span>
             {{
               conCamara
-                ? 'También lee el escáner del equipo (PDA, USB o Bluetooth) sin tocar nada.'
+                ? 'Toque el botón central para usar la cámara. El escáner del equipo (PDA, USB o Bluetooth) lee sin tocar nada.'
                 : 'Use el escáner del equipo (PDA, USB o Bluetooth): lee sin tocar nada.'
             }}
           </span>
         </p>
 
-        <form v-if="manual" class="manual" novalidate @submit.prevent="enviarCodigo">
+        <form v-if="manual" class="tarjeta manual" novalidate @submit.prevent="enviarCodigo">
           <label for="codigo-manual">DNI del trabajador o código de la jaba</label>
           <div class="manual-fila">
             <input
@@ -401,18 +435,15 @@ function tipoPagoLegible(t: Trabajador) {
           Ingresar código a mano
         </PlBoton>
 
-        <PlBoton v-if="deshacible" variante="texto" @click="deshacer">
-          <template #icono><Undo2 aria-hidden="true" /></template>
-          Deshacer <span class="mono">{{ deshacible.sku }}</span>
-        </PlBoton>
-
-        <div class="demo">
+        <div class="tarjeta demo">
+          <span class="cuadro-icono cuadro-icono--dato" aria-hidden="true">
+            <ScanLine :stroke-width="2" />
+          </span>
           <p>
-            Demostración: sin escáner ni etiquetas, el simulador entrega lecturas de la planilla
-            sintética.
+            <strong>Demostración</strong>
+            Sin escáner ni etiquetas, el simulador entrega lecturas de la planilla sintética.
           </p>
           <PlBoton variante="secundario" :desactivado="!listo" @click="simular">
-            <template #icono><ScanLine aria-hidden="true" /></template>
             Simular una lectura
           </PlBoton>
         </div>
@@ -420,13 +451,15 @@ function tipoPagoLegible(t: Trabajador) {
 
       <section v-if="vistas.length > 1" class="recientes" aria-labelledby="recientes-titulo">
         <h2 id="recientes-titulo">Lecturas recientes</h2>
-        <ol>
+        <ol class="tarjeta">
           <li v-for="l in vistas" :key="l.id">
-            <span class="reciente-texto">
-              <span :class="{ mono: !l.esTrabajador }">{{ l.titulo }}</span>
-              <span class="sub">{{ l.detalle }}</span>
+            <span class="cuadro-icono" :class="`cuadro-icono--${l.estado}`" aria-hidden="true">
+              <component :is="l.esTrabajador ? UserRound : Package" :stroke-width="2" />
             </span>
-            <span class="hora">{{ l.hora }}</span>
+            <span class="reciente-texto">
+              <span class="reciente-titulo" :class="{ mono: !l.esTrabajador }">{{ l.titulo }}</span>
+              <span class="sub">{{ l.hora }} · {{ l.detalle }}</span>
+            </span>
             <PlEstado
               :tipo="l.estado"
               :texto="l.esTrabajador ? 'Trabajador' : l.palabra"
@@ -446,24 +479,143 @@ function tipoPagoLegible(t: Trabajador) {
   display: grid;
   gap: var(--e-3);
 }
-.lugar {
+.barra-superior {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: var(--e-3);
-  padding-top: var(--e-2);
+  padding-top: var(--e-1);
+}
+.titulo-pantalla {
+  font-size: var(--t-l);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.conexion {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 var(--e-3);
+  border-radius: var(--radio-pildora);
+  background: var(--ok-fondo);
+  color: var(--ok);
+  font-size: var(--t-xs);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.conexion--sin {
+  background: var(--repetida-fondo);
+  color: var(--repetida);
+}
+.conexion svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.tarjeta {
+  background: var(--superficie);
+  border-radius: var(--radio-l);
+  padding: var(--e-4);
+}
+.aviso-error {
+  padding: var(--e-3) var(--e-4);
+  border-radius: var(--radio-m);
+  background: var(--rechazo-fondo);
+  color: var(--rechazo);
+  font-weight: 700;
+}
+/* Cuadro de ícono: el ícono de línea sobre el tinte de su tono. */
+.cuadro-icono {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: var(--radio-m);
+  background: var(--accion-suave);
+  color: var(--accion);
+}
+.cuadro-icono svg {
+  width: 20px;
+  height: 20px;
+}
+.cuadro-icono--grande {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radio-l);
+}
+.cuadro-icono--grande svg {
+  width: 28px;
+  height: 28px;
+}
+.cuadro-icono--chico {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radio-s);
+}
+.cuadro-icono--chico svg {
+  width: 18px;
+  height: 18px;
+}
+.cuadro-icono--dato {
+  background: var(--dato-fondo);
+  color: var(--dato);
+}
+.cuadro-icono--ok {
+  background: var(--ok-fondo);
+  color: var(--ok);
+}
+.cuadro-icono--repetida {
+  background: var(--repetida-fondo);
+  color: var(--repetida);
+}
+.cuadro-icono--rechazo {
+  background: var(--rechazo-fondo);
+  color: var(--rechazo);
+}
+.cuadro-icono--cola {
+  background: var(--cola-fondo);
+  color: var(--cola);
+}
+.sub {
+  color: var(--texto-2);
+  font-size: var(--t-xs);
+  font-weight: 600;
+}
+.sub .mono {
+  font-size: var(--t-xs);
+}
+
+.lugar {
+  display: flex;
+  align-items: center;
+  gap: var(--e-3);
+  padding: var(--e-3);
+}
+.lugar-texto {
+  flex: 1;
+  min-width: 0;
+}
+.lugar h1 {
+  font-size: var(--t-m);
+  font-weight: 800;
+  line-height: 1.25;
 }
 .cambiar {
   display: inline-flex;
   align-items: center;
   min-height: var(--toque-min);
   padding: 0 var(--e-4);
-  border: 1px solid var(--borde-campo);
-  border-radius: var(--radio-pildora);
-  background: var(--superficie);
+  border-radius: var(--radio-m);
+  background: var(--fondo);
   color: var(--texto);
-  font-weight: 800;
+  font-size: var(--t-s);
+  font-weight: 700;
   text-decoration: none;
+}
+.cambiar:hover {
+  background: var(--fondo-hundido);
 }
 .boton-enlace {
   display: inline-flex;
@@ -472,7 +624,7 @@ function tipoPagoLegible(t: Trabajador) {
   width: 100%;
   min-height: var(--toque);
   margin-top: var(--e-3);
-  border-radius: var(--radio-pildora);
+  border-radius: var(--radio-m);
   background: var(--accion);
   color: var(--texto-inverso);
   font-size: var(--t-m);
@@ -484,64 +636,14 @@ function tipoPagoLegible(t: Trabajador) {
   outline: 3px solid var(--accion);
   outline-offset: 3px;
 }
-.lector-listo {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--e-2);
-  color: var(--texto-2);
-  font-size: var(--t-s);
-  font-weight: 700;
-}
-.lector-listo svg {
-  width: 20px;
-  height: 20px;
-  flex: none;
-  margin-top: 1px;
-}
-.acciones > :deep(.boton--texto) {
-  justify-self: center;
-}
-.lugar h1 {
-  font-size: var(--t-l);
-  font-weight: 800;
-}
-.detalle-lugar {
-  margin-top: 2px;
-  font-size: var(--t-xs);
-  color: var(--texto-2);
-}
-.conexion {
-  display: flex;
-  align-items: center;
-  gap: var(--e-2);
-  padding: var(--e-2) var(--e-4);
-  background: var(--cola-fondo);
-  color: var(--cola);
-  border-radius: var(--radio-pildora);
-  font-size: var(--t-s);
-  font-weight: 700;
-}
-.conexion svg {
-  width: 20px;
-  height: 20px;
-  flex: none;
-}
-.tarjeta {
-  background: var(--superficie);
-  border: 1px solid var(--borde);
-  border-radius: var(--radio-l);
-  padding: var(--e-5);
-}
-.aviso-error {
-  border-color: var(--rechazo);
-  background: var(--rechazo-fondo);
-  color: var(--rechazo);
-  font-weight: 700;
-}
+
 .quien {
   display: flex;
   align-items: center;
   gap: var(--e-3);
+}
+.quien-texto {
+  min-width: 0;
 }
 .iniciales {
   display: grid;
@@ -549,63 +651,97 @@ function tipoPagoLegible(t: Trabajador) {
   width: 48px;
   height: 48px;
   flex: none;
-  border-radius: var(--radio-m);
-  background: var(--fondo-hundido);
-  color: var(--texto);
+  border-radius: var(--radio-pildora);
+  background: var(--accion);
+  color: var(--texto-inverso);
   font-weight: 800;
 }
-.trabajador h2,
-.espera h2 {
+.trabajador h2 {
   font-size: var(--t-m);
   font-weight: 800;
+  line-height: 1.25;
 }
-.sub {
-  color: var(--texto-2);
-  font-size: var(--t-s);
-}
-.sub .mono {
-  font-size: var(--t-xs);
-}
-.conteo {
-  display: flex;
-  align-items: baseline;
-  gap: var(--e-2);
+.cuenta {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--e-3);
   margin-top: var(--e-4);
 }
+.cuenta--sin-meta {
+  grid-template-columns: 1fr;
+}
+.medidor {
+  position: relative;
+  display: grid;
+  min-height: 90px;
+}
+.medidor svg {
+  width: 160px;
+  height: 90px;
+  fill: none;
+  stroke-width: 14;
+  stroke-linecap: round;
+}
+.medidor-pista {
+  stroke: var(--fondo-hundido);
+}
+.medidor-avance {
+  stroke: var(--accion);
+  transition: stroke-dasharray 240ms var(--salida);
+}
+.conteo {
+  display: grid;
+  justify-items: center;
+  align-content: end;
+}
+.medidor svg + .conteo {
+  position: absolute;
+  inset: 0;
+}
+.cuenta--sin-meta .conteo {
+  justify-items: start;
+}
 .conteo strong {
-  font-size: var(--t-conteo);
+  font-size: 2.5rem;
   font-weight: 800;
   line-height: 1;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
+}
+.cuenta--sin-meta .conteo strong {
+  font-size: var(--t-conteo);
 }
 .conteo span {
   color: var(--texto-2);
+  font-size: var(--t-xs);
   font-weight: 700;
 }
-.avance {
-  height: 10px;
-  margin-top: var(--e-3);
-  border-radius: var(--radio-pildora);
-  background: var(--fondo-hundido);
-  overflow: hidden;
+.mosaicos {
+  display: grid;
+  gap: var(--e-2);
 }
-.avance span {
-  display: block;
-  height: 100%;
-  background: var(--texto-2);
-  transform-origin: left;
-  transition: transform 240ms var(--salida);
+.mosaico {
+  display: grid;
+  padding: var(--e-2) var(--e-3);
+  border-radius: var(--radio-m);
+  background: var(--superficie-2);
 }
-.meta {
-  margin-top: 6px;
-  font-weight: 700;
+.mosaico span {
+  color: var(--texto-2);
+  font-size: var(--t-xs);
+  font-weight: 600;
+}
+.mosaico strong {
+  font-size: var(--t-m);
+  font-weight: 800;
 }
 .siguiente {
   margin-top: var(--e-3);
   padding-top: var(--e-3);
   border-top: 1px solid var(--borde);
+  color: var(--texto-2);
   font-size: var(--t-s);
-  font-weight: 700;
+  font-weight: 600;
 }
 .espera {
   display: grid;
@@ -614,91 +750,118 @@ function tipoPagoLegible(t: Trabajador) {
   padding: var(--e-8) var(--e-5);
   text-align: center;
 }
-.espera-icono {
-  display: grid;
-  place-items: center;
-  width: 64px;
-  height: 64px;
-  border-radius: var(--radio-m);
-  background: var(--fondo-hundido);
-  color: var(--texto);
+.espera h2 {
+  font-size: var(--t-m);
+  font-weight: 800;
 }
-.espera-icono svg {
-  width: 30px;
-  height: 30px;
-}
-/* La última lectura toma el tono de su estado en toda la tarjeta: se lee de un vistazo. */
+
+/* Última lectura: se lee de lejos y al sol. Sumó y rechazo, franja sólida de su tono; repetida y
+   deshecha (no cambian la cuenta), tinte. */
 .lectura {
   display: flex;
-  align-items: flex-start;
-  gap: var(--e-4);
-  padding: var(--e-4) var(--e-5);
-  border: 1px solid currentColor;
+  align-items: center;
+  gap: var(--e-3);
+  padding: var(--e-3);
   border-radius: var(--radio-l);
-  animation: paso var(--paso) var(--resorte);
+  color: var(--texto-inverso);
+  animation: paso var(--paso) var(--salida);
 }
 .lectura--ok {
-  background: var(--ok-fondo);
-  color: var(--ok);
+  background: var(--ok);
 }
 .lectura--repetida {
   background: var(--repetida-fondo);
   color: var(--repetida);
 }
 .lectura--rechazo {
-  background: var(--rechazo-fondo);
-  color: var(--rechazo);
+  background: var(--rechazo);
 }
 .lectura--cola {
   background: var(--cola-fondo);
   color: var(--cola);
 }
+.lectura--repetida .lectura-icono,
+.lectura--cola .lectura-icono {
+  background: var(--superficie);
+}
 .lectura-icono {
-  width: 32px;
-  height: 32px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
   flex: none;
-  margin-top: 2px;
+  border-radius: var(--radio-m);
+  background: rgb(255 255 255 / 0.16);
+}
+.lectura-icono svg {
+  width: 24px;
+  height: 24px;
+}
+.lectura-texto {
+  flex: 1;
+  min-width: 0;
 }
 .lectura-palabra {
   font-size: var(--t-l);
   font-weight: 800;
-  line-height: 1.2;
+  line-height: 1.15;
 }
 .lectura-titulo {
-  margin-top: 2px;
-  font-size: var(--t-m);
+  font-size: var(--t-s);
   font-weight: 700;
-  color: var(--texto);
 }
 .lectura-detalle {
-  font-size: var(--t-s);
+  font-size: var(--t-xs);
   font-weight: 600;
+  opacity: 0.92;
 }
-/* «Escanear» siempre a mano, justo encima de la barra inferior. */
-.escanear-fijo {
-  position: sticky;
-  bottom: calc(68px + var(--e-3) + var(--e-2) + env(safe-area-inset-bottom));
-  z-index: 1;
-  margin-top: var(--e-1);
-  padding: var(--e-2) 0;
-  background: var(--fondo);
+.lectura-deshacer {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--toque-min);
+  padding: 0 var(--e-3);
+  border: 0;
+  border-radius: var(--radio-m);
+  background: rgb(255 255 255 / 0.16);
+  color: inherit;
+  font: inherit;
+  font-size: var(--t-s);
+  font-weight: 700;
+  cursor: pointer;
+}
+.lectura-deshacer:hover {
+  background: rgb(255 255 255 / 0.26);
+}
+.lectura-deshacer svg {
+  width: 18px;
+  height: 18px;
+}
+.deshacer-suelto {
+  justify-self: center;
 }
 @keyframes paso {
   from {
-    transform: translateY(6px) scale(0.98);
+    transform: translateY(6px);
+    opacity: 0.6;
   }
 }
+
 .acciones {
   display: grid;
   gap: var(--e-3);
 }
+.lector-listo {
+  display: flex;
+  align-items: center;
+  gap: var(--e-3);
+  color: var(--texto-2);
+  font-size: var(--t-xs);
+  font-weight: 600;
+}
 .manual {
   display: grid;
   gap: 6px;
-  padding: var(--e-4);
-  background: var(--superficie);
-  border: 1px solid var(--borde);
-  border-radius: var(--radio-l);
 }
 .manual label {
   font-weight: 800;
@@ -715,6 +878,7 @@ function tipoPagoLegible(t: Trabajador) {
   padding: 0 var(--e-4);
   border: 1px solid var(--borde-campo);
   border-radius: var(--radio-m);
+  background: var(--superficie);
   font-size: var(--t-m);
   text-transform: uppercase;
 }
@@ -733,95 +897,88 @@ function tipoPagoLegible(t: Trabajador) {
   display: none;
 }
 .demo {
-  display: grid;
-  gap: var(--e-2);
-  justify-items: center;
-  margin-top: var(--e-2);
-  padding: var(--e-4);
-  border: 1px dashed var(--borde-campo);
-  border-radius: var(--radio-l);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e-3);
+  padding: var(--e-3);
   color: var(--texto-2);
   font-size: var(--t-xs);
   font-weight: 600;
-  text-align: center;
 }
+.demo p {
+  flex: 1;
+  min-width: 0;
+}
+.demo :deep(.boton) {
+  flex-basis: 100%;
+}
+.demo strong {
+  display: block;
+  color: var(--texto);
+  font-size: var(--t-s);
+  font-weight: 800;
+}
+
 .recientes {
-  margin-top: var(--e-6);
+  margin-top: var(--e-3);
 }
 .recientes h2 {
+  margin: 0 2px var(--e-2);
   font-size: var(--t-m);
   font-weight: 800;
-  margin-bottom: var(--e-2);
 }
 .recientes ol {
   list-style: none;
   margin: 0;
-  padding: 0 var(--e-4);
-  background: var(--superficie);
-  border: 1px solid var(--borde);
-  border-radius: var(--radio-l);
+  padding: 0 var(--e-3);
 }
 .recientes li {
-  display: grid;
-  grid-template-columns: 1fr auto auto;
+  display: flex;
   align-items: center;
   gap: var(--e-3);
-  min-height: 60px;
+  min-height: 64px;
   padding: var(--e-2) 0;
   border-bottom: 1px solid var(--borde);
 }
 .recientes li:last-child {
   border-bottom: 0;
 }
+.recientes li .cuadro-icono {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radio-s);
+}
+.recientes li .cuadro-icono svg {
+  width: 18px;
+  height: 18px;
+}
 .reciente-texto {
   display: grid;
+  flex: 1;
   min-width: 0;
+}
+.reciente-titulo {
   font-weight: 700;
-}
-.reciente-texto .sub {
-  font-weight: 600;
-  font-size: var(--t-xs);
-}
-.hora {
-  color: var(--texto-2);
-  font-size: var(--t-xs);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* Pantallas bajas (Android de gama baja, 360 × 640): todo compacto para que la confirmación de
-   la última lectura quepa entera encima del «Escanear» fijo. */
+/* Pantallas bajas (Android de gama baja, 360 × 640): todo más compacto. */
 @media (max-height: 700px) {
   .marcaje {
     gap: var(--e-2);
   }
-  .lugar {
-    padding-top: 0;
-  }
-  .lugar h1 {
-    font-size: var(--t-m);
-  }
-  .conexion {
-    padding: 6px var(--e-3);
-    font-size: var(--t-xs);
-  }
   .tarjeta {
-    padding: var(--e-3) var(--e-4);
+    padding: var(--e-3);
   }
   .iniciales {
     width: 40px;
     height: 40px;
   }
-  .conteo {
-    margin-top: var(--e-2);
-  }
-  .conteo strong {
-    font-size: 3.25rem;
-  }
-  .avance {
-    margin-top: var(--e-2);
-  }
-  .meta {
-    margin-top: 4px;
-    font-size: var(--t-xs);
+  .cuenta {
+    margin-top: var(--e-3);
   }
   .siguiente {
     display: none;
@@ -829,18 +986,8 @@ function tipoPagoLegible(t: Trabajador) {
   .espera {
     padding: var(--e-5) var(--e-4);
   }
-  .lectura {
-    padding: var(--e-3) var(--e-4);
-  }
-  .lectura-icono {
-    width: 28px;
-    height: 28px;
-  }
   .lectura-palabra {
     font-size: 1.25rem;
-  }
-  .lectura-detalle {
-    font-size: var(--t-xs);
   }
 }
 </style>
